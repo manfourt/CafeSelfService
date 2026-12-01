@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -14,6 +14,7 @@
     <WarningLevel>4</WarningLevel>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -55,6 +56,51 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Page Include="Views\CartForm.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\CartForm.xaml.cs">
+      <DependentUpon>CartForm.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\AuthView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\AuthView.xaml.cs">
+      <DependentUpon>AuthView.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\DishDetailsView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\DishDetailsView.xaml.cs">
+      <DependentUpon>DishDetailsView.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\StoreView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\StoreView.xaml.cs">
+      <DependentUpon>StoreView.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\PaymentForm.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Services\DialogService.cs" />
+    <Compile Include="Services\IDialogService.cs" />
+    <Compile Include="Services\INavigationService.cs" />
+    <Compile Include="Services\NavigationService.cs" />
+    <Compile Include="Services\UserMessageMapper.cs" />
+    <Compile Include="Behaviors\PasswordBoxBinding.cs" />
+    <Compile Include="Configuration\DemoPaymentOptions.cs" />
+    <Compile Include="Views\PaymentForm.xaml.cs">
+      <DependentUpon>PaymentForm.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ViewModels\PaymentViewModel.cs" />
+    <Compile Include="ViewModels\AuthViewModel.cs" />
+    <Compile Include="ViewModels\ShellViewModel.cs" />
     <Page Include="Views\MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -98,18 +144,24 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Models\Dish.cs" />
-    <Compile Include="Util\IDishService.cs" />
-    <Compile Include="Data\CafeDbContext.cs" />
-    <Compile Include="Util\DatabaseDishService.cs" />
     <Compile Include="ViewModels\RelayCommand.cs" />
     <Compile Include="ViewModels\ApplicationViewModel.cs" />
-    <Compile Include="Models\OrderStatus.cs" />
-    <Compile Include="Models\OrderItem.cs" />
-    <Compile Include="Models\Order.cs" />
-    <PackageReference Include="EntityFramework" Version="6.5.2" />
-    <PackageReference Include="EntityFramework6.Npgsql" Version="6.4.3" />
-    <PackageReference Include="Npgsql" Version="4.1.14" />
+    <Compile Include="Models\AuthModel.cs" />
+    <Compile Include="Models\IAuthModel.cs" />
+    <Compile Include="Models\IStoreModel.cs" />
+    <Compile Include="Models\StoreModel.cs" />
+    <Compile Include="Util\NinjectRegistrations.cs" />
+    <PackageReference Include="Ninject" Version="3.3.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Interfaces\CafeSelfService.Interfaces.csproj">
+      <Project>{4BD0E9D7-5BBE-4FC9-935C-9C53C5A724C6}</Project>
+      <Name>CafeSelfService.Interfaces</Name>
+    </ProjectReference>
+    <ProjectReference Include="BLL\CafeSelfService.BLL.csproj">
+      <Project>{0F7DD8E0-7D6E-4543-AAF1-6F09DE4DEE49}</Project>
+      <Name>CafeSelfService.BLL</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

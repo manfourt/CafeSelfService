@@ -1,0 +1,28 @@
+<UserControl x:Class="CafeSelfService.DishDetailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Style>
+        <Style TargetType="{x:Type UserControl}">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasDishDetails}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+    <Grid Background="#99132820">
+        <Border Background="#FFF8E5" CornerRadius="16" Padding="32" Width="500" MaxHeight="500" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="{Binding SelectedDish.Category}" Foreground="#70765D" Margin="0,0,0,14"/>
+                    <TextBlock Text="{Binding SelectedDish.Name}" FontFamily="Georgia" FontSize="30" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding SelectedDish.Description}" TextWrapping="Wrap" FontSize="16" LineHeight="25" Margin="0,20,0,24"/>
+                    <TextBlock Text="{Binding SelectedDish.Price, StringFormat={}{0:0.##} ₽}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,24"/>
+                    <Button Content="Добавить в корзину" Style="{DynamicResource Action}" Command="{Binding AddToCartCommand}"/>
+                    <Button Content="Вернуться в меню" Style="{DynamicResource Action}" Background="#E6CE8B" Foreground="#183F32" Command="{Binding CloseDishCommand}" Margin="0,10,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

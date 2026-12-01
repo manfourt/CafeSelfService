@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{0F7DD8E0-7D6E-4543-AAF1-6F09DE4DEE49}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>CafeSelfService.BLL</RootNamespace>
+    <AssemblyName>CafeSelfService.BLL</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <WarningLevel>4</WarningLevel>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Compile Include="Services\AccountService.cs" />
+    <Compile Include="Services\CheckoutService.cs" />
+    <Compile Include="Services\DishService.cs" />
+    <Compile Include="Services\OrderController.cs" />
+    <Compile Include="Services\OrderStatusRules.cs" />
+    <Compile Include="Util\ExternalServicesModule.cs" />
+    <Compile Include="Util\ReposModule.cs" />
+    <PackageReference Include="Ninject" Version="3.3.6" />
+    <ProjectReference Include="..\DAL\CafeSelfService.DAL.csproj">
+      <Project>{6A513397-F740-44CF-B8CC-F42267246273}</Project>
+      <Name>CafeSelfService.DAL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\DomainModel\CafeSelfService.DomainModel.csproj">
+      <Project>{948A4897-F0A3-4403-9F4C-F213C543BBB7}</Project>
+      <Name>CafeSelfService.DomainModel</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Interfaces\CafeSelfService.Interfaces.csproj">
+      <Project>{4BD0E9D7-5BBE-4FC9-935C-9C53C5A724C6}</Project>
+      <Name>CafeSelfService.Interfaces</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

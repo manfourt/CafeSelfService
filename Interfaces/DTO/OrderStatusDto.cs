@@ -1,6 +1,6 @@
-﻿namespace CafeSelfService.Models
+namespace CafeSelfService.DTO
 {
-    public enum OrderStatus
+    public enum OrderStatusDto : short
     {
         Unpaid = 0,
         Paid = 1,

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{6A513397-F740-44CF-B8CC-F42267246273}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>CafeSelfService.DAL</RootNamespace>
+    <AssemblyName>CafeSelfService.DAL</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <WarningLevel>4</WarningLevel>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Compile Include="CafeDbContext.cs" />
+    <Compile Include="External\PaymentSystem.cs" />
+    <Compile Include="External\ReceiptPdfPrinter.cs" />
+    <Compile Include="Repository\AccountRepository.cs" />
+    <Compile Include="Repository\DbReposPgs.cs" />
+    <Compile Include="Repository\DishRepository.cs" />
+    <Compile Include="Repository\OrderItemRepository.cs" />
+    <Compile Include="Repository\OrderRepositoryPgs.cs" />
+    <Compile Include="Repository\PaymentRepositoryPgs.cs" />
+    <PackageReference Include="EntityFramework" Version="6.5.2" />
+    <PackageReference Include="EntityFramework6.Npgsql" Version="6.4.3" />
+    <PackageReference Include="Npgsql" Version="4.1.14" />
+    <ProjectReference Include="..\DomainModel\CafeSelfService.DomainModel.csproj">
+      <Project>{948A4897-F0A3-4403-9F4C-F213C543BBB7}</Project>
+      <Name>CafeSelfService.DomainModel</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Interfaces\CafeSelfService.Interfaces.csproj">
+      <Project>{4BD0E9D7-5BBE-4FC9-935C-9C53C5A724C6}</Project>
+      <Name>CafeSelfService.Interfaces</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

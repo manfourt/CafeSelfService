@@ -1,17 +1,31 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Data;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
+using CafeSelfService.BLL.Util;
+using CafeSelfService.Util;
+using CafeSelfService.ViewModels;
+using Ninject;
 
 namespace CafeSelfService
 {
-    /// <summary>
-    /// Логика взаимодействия для App.xaml
-    /// </summary>
-    public partial class App : Application
+    public partial class App : System.Windows.Application
     {
+        private IKernel kernel;
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            // Создаём контейнер зависимостей и получаем ViewModel главного окна.
+            kernel = new StandardKernel(new NinjectRegistrations(), new ReposModule("CafeDb"), new ExternalServicesModule());
+
+            ShellViewModel shell = kernel.Get<ShellViewModel>();
+            MainWindow = new MainWindow { DataContext = shell };
+            MainWindow.Show();
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            kernel?.Dispose();
+            base.OnExit(e);
+        }
     }
 }

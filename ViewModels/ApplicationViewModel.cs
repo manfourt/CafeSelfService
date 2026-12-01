@@ -1,21 +1,28 @@
-﻿using System.Text.RegularExpressions;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Input;
 using System.Windows.Data;
+using System.Windows.Input;
+using CafeSelfService.Configuration;
+using CafeSelfService.DTO;
+using CafeSelfService.Interfaces.Errors;
 using CafeSelfService.Models;
-using CafeSelfService.Util;
+using CafeSelfService.Services;
 
 namespace CafeSelfService.ViewModels
 {
     public class ApplicationViewModel : INotifyPropertyChanged
     {
-        private readonly IDishService dishService;
-        private Dish selectedDish;
+        private readonly IStoreModel storeModel;
+        private readonly IDialogService dialogService;
+        private readonly DemoPaymentOptions demoPaymentOptions;
+        private DishDto selectedDish;
         private string searchText = "";
         private string currentSection = "Меню";
+        private OrderDto currentOrder;
+
         public ICollectionView MenuItems { get; }
         public RelayCommand NavigateCommand { get; }
         public RelayCommand CloseDishCommand { get; }
@@ -23,13 +30,14 @@ namespace CafeSelfService.ViewModels
         public RelayCommand RemoveFromCartCommand { get; }
         public RelayCommand IncreaseQuantityCommand { get; }
         public RelayCommand DecreaseQuantityCommand { get; }
+        public RelayCommand RefreshOrdersCommand { get; }
+        public RelayCommand AdvanceOrderCommand { get; }
+        public RelayCommand OpenCheckoutCommand { get; }
+        public IReadOnlyList<OrderSummaryDto> Orders { get; private set; }
 
         public string SearchText
         {
-            get
-            {
-                return searchText;
-            }
+            get { return searchText; }
             set
             {
                 searchText = value ?? "";
@@ -50,18 +58,12 @@ namespace CafeSelfService.ViewModels
 
         public bool HasNoResults
         {
-            get
-            {
-                return MenuItems.IsEmpty && string.IsNullOrEmpty(StatusMessage);
-            }
+            get { return MenuItems.IsEmpty && string.IsNullOrEmpty(StatusMessage); }
         }
 
         public string CurrentSection
         {
-            get
-            {
-                return currentSection;
-            }
+            get { return currentSection; }
             private set
             {
                 currentSection = value;
@@ -69,63 +71,46 @@ namespace CafeSelfService.ViewModels
             }
         }
 
-        public Order CurrentOrder { get; }
-        public bool IsAdministrator { get; }
-        public ReadOnlyObservableCollection<OrderItem> CartItems
+        public OrderDto CurrentOrder
         {
-            get
+            get { return currentOrder; }
+            private set
             {
-                return CurrentOrder.Items;
+                currentOrder = value;
+                OnPropertyChanged();
             }
         }
 
+        public bool IsAdministrator { get; }
+
+        public ObservableCollection<OrderItemDto> CartItems { get; } = new ObservableCollection<OrderItemDto>();
+
         public bool HasDishDetails
         {
-            get
-            {
-                return SelectedDish != null;
-            }
+            get { return SelectedDish != null; }
         }
 
         public bool IsCartEmpty
         {
-            get
-            {
-                return CartItems.Count == 0;
-            }
+            get { return CartItems.Count == 0; }
         }
 
         public int CartCount
         {
-            get
-            {
-                return CurrentOrder.ItemCount;
-            }
+            get { return CurrentOrder == null ? 0 : CurrentOrder.ItemCount; }
         }
 
         public decimal CartTotal
         {
-            get
-            {
-                return CurrentOrder.TotalAmount;
-            }
-        }
-
-        private void NotifyCartChanged()
-        {
-            OnPropertyChanged(nameof(IsCartEmpty));
-            OnPropertyChanged(nameof(CartCount));
-            OnPropertyChanged(nameof(CartTotal));
+            get { return CurrentOrder == null ? 0m : CurrentOrder.TotalAmount; }
         }
 
         private string statusMessage = "";
-        public ObservableCollection<Dish> Dishes { get; } = new ObservableCollection<Dish>();
-        public Dish SelectedDish
+        public ObservableCollection<DishDto> Dishes { get; } = new ObservableCollection<DishDto>();
+
+        public DishDto SelectedDish
         {
-            get
-            {
-                return selectedDish;
-            }
+            get { return selectedDish; }
             set
             {
                 selectedDish = value;
@@ -137,10 +122,7 @@ namespace CafeSelfService.ViewModels
 
         public string StatusMessage
         {
-            get
-            {
-                return statusMessage;
-            }
+            get { return statusMessage; }
             private set
             {
                 statusMessage = value;
@@ -149,24 +131,51 @@ namespace CafeSelfService.ViewModels
             }
         }
 
-        public ApplicationViewModel(IDishService dishService, Order currentOrder, bool isAdministrator = false)
+        private string checkoutMessage;
+        public string CheckoutMessage
         {
-            if (dishService == null)
+            get { return checkoutMessage; }
+            private set
             {
-                throw new ArgumentNullException(nameof(dishService));
+                checkoutMessage = value;
+                OnPropertyChanged();
             }
-            this.dishService = dishService;
+        }
+
+        public ApplicationViewModel(IStoreModel storeModel, OrderDto currentOrder, IDialogService dialogService, DemoPaymentOptions demoPaymentOptions, bool isAdministrator = false)
+        {
+            if (storeModel == null)
+            {
+                throw new ArgumentNullException(nameof(storeModel));
+            }
             if (currentOrder == null)
             {
                 throw new ArgumentNullException(nameof(currentOrder));
             }
+            if (dialogService == null)
+            {
+                throw new ArgumentNullException(nameof(dialogService));
+            }
+            if (demoPaymentOptions == null)
+            {
+                throw new ArgumentNullException(nameof(demoPaymentOptions));
+            }
+
+            this.storeModel = storeModel;
+            this.dialogService = dialogService;
+            this.demoPaymentOptions = demoPaymentOptions;
             CurrentOrder = currentOrder;
             IsAdministrator = isAdministrator;
-            CurrentOrder.PropertyChanged += OnOrderChanged;
+            RefreshCart(currentOrder);
+
             MenuItems = CollectionViewSource.GetDefaultView(Dishes);
             MenuItems.Filter = MatchesSearch;
 
+            OpenCheckoutCommand = new RelayCommand(parameter => OpenCheckout(), parameter => !IsCartEmpty);
             NavigateCommand = new RelayCommand(Navigate);
+            RefreshOrdersCommand = new RelayCommand(parameter => LoadOrders(), parameter => IsAdministrator);
+            AdvanceOrderCommand = new RelayCommand(AdvanceOrder,
+                parameter => IsAdministrator && parameter is OrderSummaryDto order && order.CanAdvance);
             CloseDishCommand = new RelayCommand(parameter => SelectedDish = null);
             AddToCartCommand = new RelayCommand(AddSelectedDish);
             RemoveFromCartCommand = new RelayCommand(RemoveCartItem);
@@ -178,53 +187,153 @@ namespace CafeSelfService.ViewModels
                 parameter => CanChangeQuantity(parameter, -1));
         }
 
+        private void RefreshCart(OrderDto order)
+        {
+            CurrentOrder = order;
+            CartItems.Clear();
+            foreach (OrderItemDto item in order.Items)
+            {
+                CartItems.Add(item);
+            }
+            NotifyCartChanged();
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private void NotifyCartChanged()
+        {
+            OnPropertyChanged(nameof(IsCartEmpty));
+            OnPropertyChanged(nameof(CartCount));
+            OnPropertyChanged(nameof(CartTotal));
+        }
+
+        private void OpenCheckout()
+        {
+            CheckoutMessage = "";
+            PaymentViewModel payment;
+            try
+            {
+                CheckoutQuoteDto quote = storeModel.BeginCheckout();
+                RefreshCart(storeModel.GetCurrentOrder());
+                payment = new PaymentViewModel(storeModel, quote, dialogService, demoPaymentOptions);
+            }
+            catch (CheckoutException ex)
+            {
+                if (CurrentOrder.Status == OrderStatusDto.Unpaid)
+                {
+                    RefreshCart(storeModel.ReturnToCart());
+                }
+                CheckoutMessage = UserMessageMapper.FromCheckoutError(ex.ErrorCode);
+                return;
+            }
+            catch (Exception)
+            {
+                if (CurrentOrder.Status == OrderStatusDto.Unpaid)
+                {
+                    RefreshCart(storeModel.ReturnToCart());
+                }
+                CheckoutMessage = "Не удалось рассчитать заказ. Проверьте подключение к базе.";
+                return;
+            }
+
+            dialogService.ShowPayment(payment);
+            if (!payment.IsPaid && !payment.IsCancelled)
+            {
+                RefreshCart(storeModel.ReturnToCart());
+                return;
+            }
+
+            string login = CurrentOrder.CustomerLogin;
+            RefreshCart(storeModel.CreateOrder(login));
+            CheckoutMessage = payment.IsPaid ? payment.Receipt : "Заказ отменён.";
+        }
+
         private void Navigate(object parameter)
         {
             string section = parameter as string;
-            if (section == "Меню" || section == "Корзина" || (section == "Статистика" && IsAdministrator))
+            if (section == "Меню" || section == "Корзина" ||
+                (IsAdministrator && (section == "Статистика" || section == "Заказы")))
             {
                 CurrentSection = section;
+                if (section == "Заказы")
+                {
+                    LoadOrders();
+                }
+            }
+        }
+
+        private void LoadOrders()
+        {
+            StatusMessage = "";
+            try
+            {
+                Orders = storeModel.GetOrders(CurrentOrder.CustomerLogin);
+                OnPropertyChanged(nameof(Orders));
+            }
+            catch (Exception)
+            {
+                StatusMessage = "Не удалось загрузить заказы.";
+            }
+        }
+
+        private void AdvanceOrder(object parameter)
+        {
+            if (!IsAdministrator || !(parameter is OrderSummaryDto order))
+            {
+                return;
+            }
+
+            try
+            {
+                storeModel.AdvanceOrder(CurrentOrder.CustomerLogin, order.Id, order.Status);
+                LoadOrders();
+            }
+            catch (CheckoutException ex)
+            {
+                LoadOrders();
+                StatusMessage = UserMessageMapper.FromCheckoutError(ex.ErrorCode);
+            }
+            catch (Exception)
+            {
+                StatusMessage = "Не удалось обновить статус заказа.";
             }
         }
 
         private void AddSelectedDish(object parameter)
         {
-            Dish dish = SelectedDish;
-            if (CurrentOrder.CanAddDish(dish))
+            if (SelectedDish == null)
             {
-                CurrentOrder.AddDish(dish);
+                return;
+            }
+
+            if (storeModel.CanAddDish(SelectedDish))
+            {
+                RefreshCart(storeModel.AddDish(SelectedDish));
                 SelectedDish = null;
             }
         }
 
         private void RemoveCartItem(object parameter)
         {
-            OrderItem item = parameter as OrderItem;
+            OrderItemDto item = parameter as OrderItemDto;
             if (item != null)
             {
-                CurrentOrder.RemoveItem(item);
+                RefreshCart(storeModel.RemoveItem(item.DishId));
             }
         }
 
         private bool CanChangeQuantity(object parameter, int change)
         {
-            OrderItem item = parameter as OrderItem;
-            return item != null && CurrentOrder.CanChangeQuantity(item, item.Quantity + change);
+            OrderItemDto item = parameter as OrderItemDto;
+            return item != null && storeModel.CanChangeQuantity(item.DishId, item.Quantity + change);
         }
 
         private void ChangeQuantity(object parameter, int change)
         {
-            if (CanChangeQuantity(parameter, change))
+            OrderItemDto item = parameter as OrderItemDto;
+            if (item != null)
             {
-                OrderItem item = (OrderItem)parameter;
-                CurrentOrder.ChangeQuantity(item, item.Quantity + change);
+                RefreshCart(storeModel.ChangeQuantity(item.DishId, item.Quantity + change));
             }
-        }
-
-        private void OnOrderChanged(object sender, PropertyChangedEventArgs e)
-        {
-            NotifyCartChanged();
-            CommandManager.InvalidateRequerySuggested();
         }
 
         public void LoadDishes()
@@ -232,10 +341,10 @@ namespace CafeSelfService.ViewModels
             StatusMessage = "";
             try
             {
-                var dishes = dishService.GetDishes();
+                List<DishDto> dishes = storeModel.LoadDishes();
                 SelectedDish = null;
                 Dishes.Clear();
-                foreach (Dish dish in dishes)
+                foreach (DishDto dish in dishes)
                 {
                     Dishes.Add(dish);
                 }
@@ -249,7 +358,7 @@ namespace CafeSelfService.ViewModels
 
         private bool MatchesSearch(object item)
         {
-            Dish dish = (Dish)item;
+            DishDto dish = (DishDto)item;
             string query = SearchText.Trim();
             return Matches(dish.Name, query) || Matches(dish.Category, query) || Matches(dish.Description, query);
         }
@@ -260,69 +369,10 @@ namespace CafeSelfService.ViewModels
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
+
         private void OnPropertyChanged([CallerMemberName] string property = "")
         {
-            if (PropertyChanged != null)
-            {
-                PropertyChanged(this, new PropertyChangedEventArgs(property));
-            }
-        }
-    }
-
-    public class AccountViewModel
-    {
-        private readonly DatabaseAccountService accounts;
-        public string Error { get; private set; }
-
-        public AccountViewModel(DatabaseAccountService accounts)
-        {
-            this.accounts = accounts;
-        }
-
-        public short? Submit(string login, string name, string password, bool registrationMode)
-        {
-            Error = "";
-            if (!Regex.IsMatch(login, @"\A[A-Za-z0-9_]{3,50}\z") || password.Length == 0)
-            {
-                Error = "Введите логин (3–50 латинских букв, цифр или подчёркиваний) и пароль.";
-                return null;
-            }
-            if (registrationMode && (!Regex.IsMatch(name, @"\A[А-ЯЁA-Z]") || password.Length < 15))
-            {
-                Error = "Имя начните с заглавной буквы. Пароль должен содержать не менее 15 символов.";
-                return null;
-            }
-
-            short? role;
-            try
-            {
-                if (registrationMode)
-                {
-                    if (!accounts.Register(login, name, password))
-                    {
-                        Error = "Этот логин уже занят.";
-                        return null;
-                    }
-                    role = 0;
-                }
-                else
-                {
-                    role = accounts.SignIn(login, password);
-                }
-            }
-            catch (Exception)
-            {
-                Error = "Не удалось обратиться к базе данных. Попробуйте позже.";
-                return null;
-            }
-
-            if (role != 0 && role != 1)
-            {
-                Error = "Неверный логин или пароль.";
-                return null;
-            }
-
-            return role;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
         }
     }
 }

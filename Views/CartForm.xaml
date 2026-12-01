@@ -1,0 +1,48 @@
+﻿<UserControl x:Class="CafeSelfService.CartForm"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="#FFF8E5" CornerRadius="12" Padding="35">
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,20">
+                <TextBlock Text="Ваш заказ" FontFamily="Georgia" FontSize="28"/>
+                <TextBlock Text="{Binding CartCount, StringFormat=Блюд: {0}}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+            <ListBox Grid.Row="1" ItemsSource="{Binding CartItems}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate><DataTemplate>
+                    <Border BorderBrush="#DDD0AC" BorderThickness="0,0,0,1" Padding="0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,15,0">
+                                <TextBlock Text="{Binding Name}" FontSize="19" FontFamily="Georgia" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Price, StringFormat={}{0:0.##} ₽ / шт.}" Foreground="#70765D" Margin="0,6,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button Content="−" Padding="10,3" Style="{DynamicResource Action}" Command="{Binding DataContext.DecreaseQuantityCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="Уменьшить количество"/>
+                                    <TextBlock Text="{Binding Quantity}" VerticalAlignment="Center" Margin="12,0"/>
+                                    <Button Content="+" Padding="10,3" Style="{DynamicResource Action}" Command="{Binding DataContext.IncreaseQuantityCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="Увеличить количество"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat={}{0:0.##} ₽}" VerticalAlignment="Center" FontSize="20" Margin="0,0,18,0"/>
+                            <Button Grid.Column="2" Content="Убрать" Style="{DynamicResource Action}" VerticalAlignment="Center" Command="{Binding DataContext.RemoveFromCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsCartEmpty}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                <TextBlock Text="Корзина пока пуста" FontFamily="Georgia" FontSize="25"/>
+                <Button Content="Выбрать блюда" Command="{Binding NavigateCommand}" CommandParameter="Меню" Style="{DynamicResource Action}" Margin="0,20,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+            <Border Grid.Row="2" BorderBrush="#DDD0AC" BorderThickness="0,1,0,0" Padding="0,20,0,0">
+                <StackPanel>
+                <DockPanel><TextBlock Text="Итого" FontFamily="Georgia" FontSize="25"/><TextBlock Text="{Binding CartTotal, StringFormat={}{0:0.##} ₽}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Right"/></DockPanel>
+                    <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto">
+                        <TextBlock Text="{Binding CheckoutMessage}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                    </ScrollViewer>
+                    <Button Content="Перейти к оплате" Command="{Binding OpenCheckoutCommand}"
+                            Style="{DynamicResource Action}" HorizontalAlignment="Right" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

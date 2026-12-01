@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{4BD0E9D7-5BBE-4FC9-935C-9C53C5A724C6}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>CafeSelfService.Interfaces</RootNamespace>
+    <AssemblyName>CafeSelfService.Interfaces</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <WarningLevel>4</WarningLevel>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Compile Include="DTO\AuthResultDto.cs" />
+    <Compile Include="DTO\CardDetailsDto.cs" />
+    <Compile Include="DTO\CheckoutErrorCode.cs" />
+    <Compile Include="DTO\CheckoutQuoteDto.cs" />
+    <Compile Include="DTO\CustomerBenefitsDto.cs" />
+    <Compile Include="DTO\DishDto.cs" />
+    <Compile Include="DTO\OrderDto.cs" />
+    <Compile Include="DTO\OrderItemDto.cs" />
+    <Compile Include="DTO\OrderStatusDto.cs" />
+    <Compile Include="DTO\OrderSummaryDto.cs" />
+    <Compile Include="DTO\PaymentResultDto.cs" />
+    <Compile Include="DTO\PaymentType.cs" />
+    <Compile Include="Errors\CheckoutException.cs" />
+    <Compile Include="Repository\IAccountRepository.cs" />
+    <Compile Include="Repository\IDbRepos.cs" />
+    <Compile Include="Repository\IOrderRepository.cs" />
+    <Compile Include="Repository\IRepository.cs" />
+    <Compile Include="Services\IAccountService.cs" />
+    <Compile Include="Services\ICardPaymentGateway.cs" />
+    <Compile Include="Services\ICheckoutService.cs" />
+    <Compile Include="Services\IDishService.cs" />
+    <Compile Include="Services\IReceiptPrinter.cs" />
+    <Compile Include="Services\IOrderController.cs" />
+    <ProjectReference Include="..\DomainModel\CafeSelfService.DomainModel.csproj">
+      <Project>{948A4897-F0A3-4403-9F4C-F213C543BBB7}</Project>
+      <Name>CafeSelfService.DomainModel</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

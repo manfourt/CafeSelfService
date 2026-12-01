@@ -1,3 +1,7 @@
-<Solution>
+﻿<Solution>
   <Project Path="CafeSelfService.csproj" Id="78da494d-561d-4867-9b9a-5edd98787f13" />
+  <Project Path="DomainModel/CafeSelfService.DomainModel.csproj" Id="948a4897-f0a3-4403-9f4c-f213c543bbb7" />
+  <Project Path="Interfaces/CafeSelfService.Interfaces.csproj" Id="4bd0e9d7-5bbe-4fc9-935c-9c53c5a724c6" />
+  <Project Path="BLL/CafeSelfService.BLL.csproj" Id="0f7dd8e0-7d6e-4543-aaf1-6f09de4dee49" />
+  <Project Path="DAL/CafeSelfService.DAL.csproj" Id="6a513397-f740-44cf-b8cc-f42267246273" />
 </Solution>

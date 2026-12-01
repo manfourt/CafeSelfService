@@ -1,0 +1,63 @@
+<Window x:Class="CafeSelfService.PaymentForm"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="clr-namespace:CafeSelfService.Behaviors"
+        Title="Оплата заказа" Width="490" SizeToContent="Height" MaxHeight="700"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#FFF8E5" Foreground="#183F32" FontSize="14">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="PaymentVisibility"/>
+    </Window.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="26">
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsWaiting}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="Оплата заказа" FontFamily="Georgia" FontSize="27"/>
+            <TextBlock Text="{Binding Quote.Discount, StringFormat=Скидка: {0:0.00} ₽}" Margin="0,14,0,4"/>
+            <TextBlock Text="{Binding Quote.AvailableBonus, StringFormat=Доступно бонусов: {0:0.00}}"/>
+            <TextBlock Text="{Binding Quote.Total, StringFormat=К оплате: {0:0.00} ₽}" FontWeight="Bold" Margin="0,5,0,15"/>
+            <ComboBox x:Name="PaymentMethodInput" SelectedIndex="{Binding PaymentMethod, Mode=TwoWay}" AutomationProperties.Name="Способ оплаты" Margin="0,0,0,12">
+                <ComboBoxItem Content="Картой"/>
+                <ComboBoxItem Content="Наличными"/>
+                <ComboBoxItem Content="Бонусами"/>
+            </ComboBox>
+            <StackPanel x:Name="CardFields" Visibility="{Binding ShowCardFields, Converter={StaticResource PaymentVisibility}}" Margin="0,0,0,12">
+                <TextBlock Text="Реквизиты карты" FontWeight="SemiBold"/>
+                <TextBlock Text="Номер карты"/>
+                <TextBox Text="{Binding CardNumber, UpdateSourceTrigger=PropertyChanged}" MaxLength="23" AutomationProperties.Name="Номер карты"/>
+                <UniformGrid Columns="2" Margin="0,8,0,0">
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="Срок действия (ММ/ГГ)"/>
+                        <TextBox Text="{Binding Expiry, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" AutomationProperties.Name="Срок действия"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Код безопасности"/>
+                        <PasswordBox x:Name="SecurityCode" MaxLength="3" AutomationProperties.Name="Код безопасности"
+                                     behaviors:PasswordBoxBinding.BoundPassword="{Binding SecurityCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </UniformGrid>
+            </StackPanel>
+            <CheckBox x:Name="PartialBonus" Content="Использовать бонусы для части суммы" IsChecked="{Binding UseBonus}"
+                      Visibility="{Binding ShowPartialBonus, Converter={StaticResource PaymentVisibility}}" Margin="0,0,0,8"/>
+            <CheckBox Content="Выдать чек" IsChecked="{Binding NeedReceipt}"/>
+            <TextBlock Text="{Binding Error}" Foreground="#8A4937" TextWrapping="Wrap" Margin="0,9,0,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button Content="Вернуться в корзину" IsCancel="True" Padding="12,7" Margin="0,0,10,0"/>
+                <Button Content="Оплатить" IsDefault="True" Command="{Binding ConfirmCommand}" Padding="16,7"/>
+            </StackPanel>
+                <Button Content="Отменить заказ" Command="{Binding CancelCommand}" HorizontalAlignment="Right" Padding="12,7" Margin="0,8,0,0"/>
+        </StackPanel>
+        <TextBlock Text="Сотрудник к вам сейчас подойдёт" TextWrapping="Wrap" TextAlignment="Center"
+                   FontFamily="Georgia" FontSize="23" Margin="12,26"
+                   Visibility="{Binding IsWaiting, Converter={StaticResource PaymentVisibility}}"/>
+        </Grid>
+    </ScrollViewer>
+</Window>
