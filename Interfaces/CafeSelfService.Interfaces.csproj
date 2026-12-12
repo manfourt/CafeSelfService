@@ -43,7 +43,9 @@
     <Compile Include="DTO\CheckoutQuoteDto.cs" />
     <Compile Include="DTO\CustomerBenefitsDto.cs" />
     <Compile Include="DTO\DishDto.cs" />
+    <Compile Include="DTO\DishIngredientDto.cs" />
     <Compile Include="DTO\OrderDto.cs" />
+    <Compile Include="DTO\OrderIngredientDto.cs" />
     <Compile Include="DTO\OrderItemDto.cs" />
     <Compile Include="DTO\OrderStatusDto.cs" />
     <Compile Include="DTO\OrderSummaryDto.cs" />

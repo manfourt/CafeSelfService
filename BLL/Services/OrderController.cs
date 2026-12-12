@@ -18,6 +18,7 @@ namespace CafeSelfService.BLL.Services
         private DateTime createdAt;
         private OrderStatusDto status;
         private int orderId;
+        private int nextLineId;
         private decimal discountAmount;
         private bool hasOrder;
 
@@ -38,6 +39,7 @@ namespace CafeSelfService.BLL.Services
             createdAt = DateTime.Now;
             status = OrderStatusDto.Created;
             orderId = 0;
+            nextLineId = 1;
             discountAmount = 0m;
             hasOrder = true;
             return ToDto();
@@ -49,17 +51,25 @@ namespace CafeSelfService.BLL.Services
             return ToDto();
         }
 
-        public bool CanAddDish(DishDto dish)
+        public bool CanAddDish(DishDto dish, IReadOnlyList<OrderIngredientDto> includedIngredients)
         {
             if (!hasOrder || dish == null || status != OrderStatusDto.Created)
             {
                 return false;
             }
-            OrderItemDto existing = items.FirstOrDefault(item => item.DishId == dish.Id);
+
+            List<OrderIngredientDto> composition;
+            List<string> excluded;
+            if (!TryGetComposition(dish, includedIngredients, out composition, out excluded))
+            {
+                return false;
+            }
+
+            OrderItemDto existing = FindMatchingItem(dish.Id, composition);
             return existing == null || existing.Quantity < MaximumQuantity;
         }
 
-        public OrderDto AddDish(DishDto dish)
+        public OrderDto AddDish(DishDto dish, IReadOnlyList<OrderIngredientDto> includedIngredients)
         {
             EnsureOrderExists();
             if (dish == null)
@@ -68,7 +78,14 @@ namespace CafeSelfService.BLL.Services
             }
             EnsureEditable();
 
-            OrderItemDto existing = items.FirstOrDefault(item => item.DishId == dish.Id);
+            List<OrderIngredientDto> composition;
+            List<string> excluded;
+            if (!TryGetComposition(dish, includedIngredients, out composition, out excluded))
+            {
+                throw new ArgumentException("Dish composition is invalid.", nameof(includedIngredients));
+            }
+
+            OrderItemDto existing = FindMatchingItem(dish.Id, composition);
             if (existing == null)
             {
                 if (dish.Id <= 0 || dish.Price <= 0)
@@ -77,11 +94,14 @@ namespace CafeSelfService.BLL.Services
                 }
                 items.Add(new OrderItemDto
                 {
+                    LineId = nextLineId++,
                     DishId = dish.Id,
                     Name = dish.Name,
                     Price = dish.Price,
                     Quantity = 1,
-                    Total = dish.Price
+                    Total = dish.Price,
+                    Ingredients = composition,
+                    ExcludedIngredients = excluded
                 });
             }
             else
@@ -96,11 +116,11 @@ namespace CafeSelfService.BLL.Services
             return ToDto();
         }
 
-        public OrderDto RemoveItem(int dishId)
+        public OrderDto RemoveItem(int lineId)
         {
             EnsureOrderExists();
             EnsureEditable();
-            OrderItemDto item = items.FirstOrDefault(i => i.DishId == dishId);
+            OrderItemDto item = items.FirstOrDefault(i => i.LineId == lineId);
             if (item != null)
             {
                 items.Remove(item);
@@ -108,24 +128,24 @@ namespace CafeSelfService.BLL.Services
             return ToDto();
         }
 
-        public bool CanChangeQuantity(int dishId, int quantity)
+        public bool CanChangeQuantity(int lineId, int quantity)
         {
             if (!hasOrder || status != OrderStatusDto.Created)
             {
                 return false;
             }
-            OrderItemDto item = items.FirstOrDefault(i => i.DishId == dishId);
+            OrderItemDto item = items.FirstOrDefault(i => i.LineId == lineId);
             return item != null && quantity >= MinimumQuantity && quantity <= MaximumQuantity;
         }
 
-        public OrderDto ChangeQuantity(int dishId, int quantity)
+        public OrderDto ChangeQuantity(int lineId, int quantity)
         {
             EnsureOrderExists();
             EnsureEditable();
-            OrderItemDto item = items.FirstOrDefault(i => i.DishId == dishId);
+            OrderItemDto item = items.FirstOrDefault(i => i.LineId == lineId);
             if (item == null)
             {
-                throw new ArgumentException("The item does not belong to the order.", nameof(dishId));
+                throw new ArgumentException("The item does not belong to the order.", nameof(lineId));
             }
             if (quantity < MinimumQuantity || quantity > MaximumQuantity)
             {
@@ -179,6 +199,67 @@ namespace CafeSelfService.BLL.Services
             checkout.AdvanceOrder(administratorLogin, id, status);
         }
 
+        private OrderItemDto FindMatchingItem(int dishId, List<OrderIngredientDto> composition)
+        {
+            return items.FirstOrDefault(item => item.DishId == dishId && SameComposition(item.Ingredients, composition));
+        }
+
+        private static bool SameComposition(List<OrderIngredientDto> left, List<OrderIngredientDto> right)
+        {
+            if (left == null || right == null || left.Count != right.Count)
+            {
+                return false;
+            }
+            for (int i = 0; i < left.Count; i++)
+            {
+                if (!string.Equals(left[i].Name, right[i].Name, StringComparison.Ordinal))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool TryGetComposition(DishDto dish, IReadOnlyList<OrderIngredientDto> includedIngredients,
+            out List<OrderIngredientDto> composition, out List<string> excluded)
+        {
+            composition = new List<OrderIngredientDto>();
+            excluded = new List<string>();
+            List<DishIngredientDto> recipe = dish.Ingredients ?? new List<DishIngredientDto>();
+            HashSet<string> recipeNames = new HashSet<string>(recipe.Select(i => i.Name), StringComparer.Ordinal);
+            HashSet<string> includedNames = new HashSet<string>(StringComparer.Ordinal);
+
+            if (includedIngredients != null)
+            {
+                foreach (OrderIngredientDto ingredient in includedIngredients)
+                {
+                    if (ingredient == null || string.IsNullOrWhiteSpace(ingredient.Name) ||
+                        !recipeNames.Contains(ingredient.Name) || !includedNames.Add(ingredient.Name))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            if (recipe.Count > 0 && includedNames.Count == 0)
+            {
+                return false;
+            }
+
+            foreach (DishIngredientDto ingredient in recipe)
+            {
+                if (includedNames.Contains(ingredient.Name))
+                {
+                    composition.Add(new OrderIngredientDto { Name = ingredient.Name, Quantity = ingredient.Quantity });
+                }
+                else
+                {
+                    excluded.Add(ingredient.Name);
+                }
+            }
+            return true;
+        }
+
         private void EnsureOrderExists()
         {
             if (!hasOrder)
@@ -217,11 +298,18 @@ namespace CafeSelfService.BLL.Services
                 ItemCount = items.Sum(item => item.Quantity),
                 Items = items.Select(item => new OrderItemDto
                 {
+                    LineId = item.LineId,
                     DishId = item.DishId,
                     Name = item.Name,
                     Price = item.Price,
                     Quantity = item.Quantity,
-                    Total = item.Total
+                    Total = item.Total,
+                    Ingredients = item.Ingredients.Select(i => new OrderIngredientDto
+                    {
+                        Name = i.Name,
+                        Quantity = i.Quantity
+                    }).ToList(),
+                    ExcludedIngredients = item.ExcludedIngredients.ToList()
                 }).ToList()
             };
         }

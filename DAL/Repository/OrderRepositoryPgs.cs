@@ -87,14 +87,22 @@ namespace CafeSelfService.DAL.Repository
                 new NpgsqlParameter("login", administratorLogin)) == 1;
         }
 
-        public void SaveIngredientsSnapshot(int orderId)
+        public void SaveOrderItemIngredients(int orderItemId, IEnumerable<OrderIngredientDto> ingredients)
         {
-            db.Database.ExecuteSqlCommand(
-                @"INSERT INTO public.tableorderitemingredient (id_order_item, name_ingredient, quantity)
-                  SELECT oi.id, di.name_ingredient, di.quantity
-                  FROM public.tableorderitem oi JOIN public.tabledishingredient di ON di.id_dish = oi.id_dish
-                  WHERE oi.id_order = @order",
-                new NpgsqlParameter("order", orderId));
+            if (ingredients == null)
+            {
+                return;
+            }
+
+            foreach (OrderIngredientDto ingredient in ingredients)
+            {
+                db.Database.ExecuteSqlCommand(
+                    @"INSERT INTO public.tableorderitemingredient (id_order_item, name_ingredient, quantity)
+                      VALUES (@item, @name, @quantity)",
+                    new NpgsqlParameter("item", orderItemId),
+                    new NpgsqlParameter("name", ingredient.Name),
+                    new NpgsqlParameter("quantity", ingredient.Quantity));
+            }
         }
     }
 }

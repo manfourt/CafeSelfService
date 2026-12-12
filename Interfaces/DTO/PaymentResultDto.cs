@@ -24,10 +24,16 @@ namespace CafeSelfService.DTO
 
     public class ReceiptItemDto
     {
+        public ReceiptItemDto()
+        {
+            ExcludedIngredients = new List<string>();
+        }
+
         public string Name { get; set; }
         public int Quantity { get; set; }
         public decimal Price { get; set; }
         public decimal Total { get; set; }
+        public List<string> ExcludedIngredients { get; set; }
     }
 
     public class ReceiptPaymentDto

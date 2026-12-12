@@ -39,29 +39,29 @@ namespace CafeSelfService.Models
             return orders.GetCurrentOrder();
         }
 
-        public bool CanAddDish(DishDto dish)
+        public bool CanAddDish(DishDto dish, IReadOnlyList<OrderIngredientDto> includedIngredients)
         {
-            return orders.CanAddDish(dish);
+            return orders.CanAddDish(dish, includedIngredients);
         }
 
-        public OrderDto AddDish(DishDto dish)
+        public OrderDto AddDish(DishDto dish, IReadOnlyList<OrderIngredientDto> includedIngredients)
         {
-            return orders.AddDish(dish);
+            return orders.AddDish(dish, includedIngredients);
         }
 
-        public OrderDto RemoveItem(int dishId)
+        public OrderDto RemoveItem(int lineId)
         {
-            return orders.RemoveItem(dishId);
+            return orders.RemoveItem(lineId);
         }
 
-        public bool CanChangeQuantity(int dishId, int quantity)
+        public bool CanChangeQuantity(int lineId, int quantity)
         {
-            return orders.CanChangeQuantity(dishId, quantity);
+            return orders.CanChangeQuantity(lineId, quantity);
         }
 
-        public OrderDto ChangeQuantity(int dishId, int quantity)
+        public OrderDto ChangeQuantity(int lineId, int quantity)
         {
-            return orders.ChangeQuantity(dishId, quantity);
+            return orders.ChangeQuantity(lineId, quantity);
         }
 
         public CheckoutQuoteDto BeginCheckout()

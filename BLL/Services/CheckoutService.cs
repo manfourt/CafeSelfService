@@ -95,15 +95,18 @@ namespace CafeSelfService.BLL.Services
                 db.Orders.Create(orderEntity);
                 db.Save();
 
+                var itemEntities = new List<tableorderitem>();
                 foreach (OrderItemDto item in order.Items)
                 {
-                    db.OrderItems.Create(new tableorderitem
+                    var itemEntity = new tableorderitem
                     {
                         id_order = orderEntity.id,
                         id_dish = item.DishId,
                         quantity = item.Quantity,
                         price = item.Price
-                    });
+                    };
+                    db.OrderItems.Create(itemEntity);
+                    itemEntities.Add(itemEntity);
                 }
                 db.Save();
 
@@ -129,7 +132,10 @@ namespace CafeSelfService.BLL.Services
                 }
                 db.Save();
 
-                db.Orders.SaveIngredientsSnapshot(orderEntity.id);
+                for (int i = 0; i < order.Items.Count; i++)
+                {
+                    db.Orders.SaveOrderItemIngredients(itemEntities[i].id, order.Items[i].Ingredients);
+                }
                 db.Commit();
 
                 result = new PaymentResultDto { OrderId = orderEntity.id };
@@ -212,7 +218,10 @@ namespace CafeSelfService.BLL.Services
                     Name = item.Name,
                     Quantity = item.Quantity,
                     Price = item.Price,
-                    Total = item.Total
+                    Total = item.Total,
+                    ExcludedIngredients = item.ExcludedIngredients == null
+                        ? new List<string>()
+                        : new List<string>(item.ExcludedIngredients)
                 });
             }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -84,10 +85,16 @@ namespace CafeSelfService.ViewModels
         public bool IsAdministrator { get; }
 
         public ObservableCollection<OrderItemDto> CartItems { get; } = new ObservableCollection<OrderItemDto>();
+        public ObservableCollection<IngredientOptionViewModel> SelectedIngredients { get; } = new ObservableCollection<IngredientOptionViewModel>();
 
         public bool HasDishDetails
         {
             get { return SelectedDish != null; }
+        }
+
+        public bool HasSelectedIngredients
+        {
+            get { return SelectedIngredients.Any(ingredient => ingredient.IsIncluded); }
         }
 
         public bool IsCartEmpty
@@ -114,6 +121,7 @@ namespace CafeSelfService.ViewModels
             set
             {
                 selectedDish = value;
+                LoadSelectedIngredients(value);
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasDishDetails));
                 CommandManager.InvalidateRequerySuggested();
@@ -177,7 +185,7 @@ namespace CafeSelfService.ViewModels
             AdvanceOrderCommand = new RelayCommand(AdvanceOrder,
                 parameter => IsAdministrator && parameter is OrderSummaryDto order && order.CanAdvance);
             CloseDishCommand = new RelayCommand(parameter => SelectedDish = null);
-            AddToCartCommand = new RelayCommand(AddSelectedDish);
+            AddToCartCommand = new RelayCommand(AddSelectedDish, parameter => CanAddSelectedDish());
             RemoveFromCartCommand = new RelayCommand(RemoveCartItem);
             IncreaseQuantityCommand = new RelayCommand(
                 parameter => ChangeQuantity(parameter, 1),
@@ -204,6 +212,35 @@ namespace CafeSelfService.ViewModels
             OnPropertyChanged(nameof(IsCartEmpty));
             OnPropertyChanged(nameof(CartCount));
             OnPropertyChanged(nameof(CartTotal));
+        }
+
+        private void LoadSelectedIngredients(DishDto dish)
+        {
+            foreach (IngredientOptionViewModel option in SelectedIngredients)
+            {
+                option.PropertyChanged -= OnSelectedIngredientChanged;
+            }
+            SelectedIngredients.Clear();
+
+            if (dish != null && dish.Ingredients != null)
+            {
+                foreach (DishIngredientDto ingredient in dish.Ingredients)
+                {
+                    var option = new IngredientOptionViewModel(ingredient);
+                    option.PropertyChanged += OnSelectedIngredientChanged;
+                    SelectedIngredients.Add(option);
+                }
+            }
+            OnPropertyChanged(nameof(HasSelectedIngredients));
+        }
+
+        private void OnSelectedIngredientChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(IngredientOptionViewModel.IsIncluded))
+            {
+                OnPropertyChanged(nameof(HasSelectedIngredients));
+                CommandManager.InvalidateRequerySuggested();
+            }
         }
 
         private void OpenCheckout()
@@ -300,16 +337,31 @@ namespace CafeSelfService.ViewModels
 
         private void AddSelectedDish(object parameter)
         {
-            if (SelectedDish == null)
+            DishDto dish = SelectedDish;
+            if (dish == null || (SelectedIngredients.Count > 0 && !HasSelectedIngredients))
             {
                 return;
             }
 
-            if (storeModel.CanAddDish(SelectedDish))
+            List<OrderIngredientDto> included = SelectedIngredients
+                .Where(ingredient => ingredient.IsIncluded)
+                .Select(ingredient => new OrderIngredientDto
+                {
+                    Name = ingredient.Name,
+                    Quantity = ingredient.Quantity
+                })
+                .ToList();
+
+            if (storeModel.CanAddDish(dish, included))
             {
-                RefreshCart(storeModel.AddDish(SelectedDish));
+                RefreshCart(storeModel.AddDish(dish, included));
                 SelectedDish = null;
             }
+        }
+
+        private bool CanAddSelectedDish()
+        {
+            return SelectedDish != null && (SelectedIngredients.Count == 0 || HasSelectedIngredients);
         }
 
         private void RemoveCartItem(object parameter)
@@ -317,14 +369,14 @@ namespace CafeSelfService.ViewModels
             OrderItemDto item = parameter as OrderItemDto;
             if (item != null)
             {
-                RefreshCart(storeModel.RemoveItem(item.DishId));
+                RefreshCart(storeModel.RemoveItem(item.LineId));
             }
         }
 
         private bool CanChangeQuantity(object parameter, int change)
         {
             OrderItemDto item = parameter as OrderItemDto;
-            return item != null && storeModel.CanChangeQuantity(item.DishId, item.Quantity + change);
+            return item != null && storeModel.CanChangeQuantity(item.LineId, item.Quantity + change);
         }
 
         private void ChangeQuantity(object parameter, int change)
@@ -332,7 +384,7 @@ namespace CafeSelfService.ViewModels
             OrderItemDto item = parameter as OrderItemDto;
             if (item != null)
             {
-                RefreshCart(storeModel.ChangeQuantity(item.DishId, item.Quantity + change));
+                RefreshCart(storeModel.ChangeQuantity(item.LineId, item.Quantity + change));
             }
         }
 

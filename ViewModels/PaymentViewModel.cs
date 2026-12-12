@@ -19,7 +19,7 @@ namespace CafeSelfService.ViewModels
         private string expiry = "";
         private string securityCode = "";
         private bool useBonus;
-        private bool needReceipt;
+        private bool needReceipt = true;
         private int paymentMethod;
         private string error;
         private string receipt;
@@ -253,7 +253,11 @@ namespace CafeSelfService.ViewModels
                 IsPaid = true;
                 PaidOrderId = result.OrderId;
                 Receipt = string.Format("Заказ №{0} оплачен. Итого: {1:0.00} ₽.", result.OrderId, Quote.Total);
-                if (NeedReceipt && (result.Receipt == null || !result.Receipt.Success))
+                if (NeedReceipt && result.Receipt != null && result.Receipt.Success)
+                {
+                    Receipt += "\nPDF-чек сохранён.";
+                }
+                else if (NeedReceipt)
                 {
                     Receipt += "\nНе удалось сохранить PDF-чек.";
                 }

@@ -9,11 +9,11 @@ namespace CafeSelfService.Models
         List<DishDto> LoadDishes();
         OrderDto CreateOrder(string login);
         OrderDto GetCurrentOrder();
-        bool CanAddDish(DishDto dish);
-        OrderDto AddDish(DishDto dish);
-        OrderDto RemoveItem(int dishId);
-        bool CanChangeQuantity(int dishId, int quantity);
-        OrderDto ChangeQuantity(int dishId, int quantity);
+        bool CanAddDish(DishDto dish, IReadOnlyList<OrderIngredientDto> includedIngredients);
+        OrderDto AddDish(DishDto dish, IReadOnlyList<OrderIngredientDto> includedIngredients);
+        OrderDto RemoveItem(int lineId);
+        bool CanChangeQuantity(int lineId, int quantity);
+        OrderDto ChangeQuantity(int lineId, int quantity);
         CheckoutQuoteDto BeginCheckout();
         OrderDto ReturnToCart();
         PaymentResultDto ConfirmPayment(CheckoutQuoteDto quote, PaymentType type, bool useBonus, CardDetailsDto card, bool needReceipt);

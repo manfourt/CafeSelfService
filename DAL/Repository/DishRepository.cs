@@ -18,12 +18,12 @@ namespace CafeSelfService.DAL.Repository
 
         public List<tabledish> GetList()
         {
-            return db.Dishes.AsNoTracking().OrderBy(d => d.name).ToList();
+            return db.Dishes.OrderBy(d => d.name).ToList();
         }
 
         public tabledish GetItem(int id)
         {
-            return db.Dishes.AsNoTracking().FirstOrDefault(d => d.id == id);
+            return db.Dishes.Find(id);
         }
 
         public void Create(tabledish item)

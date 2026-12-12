@@ -10,5 +10,7 @@ namespace CafeSelfService.DomainModel
         public decimal amount { get; set; }
         public DateTime datetime { get; set; }
         public short type { get; set; }
+
+        public virtual tableorder Order { get; set; }
     }
 }

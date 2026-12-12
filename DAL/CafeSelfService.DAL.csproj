@@ -52,6 +52,7 @@
     <PackageReference Include="EntityFramework" Version="6.5.2" />
     <PackageReference Include="EntityFramework6.Npgsql" Version="6.4.3" />
     <PackageReference Include="Npgsql" Version="4.1.14" />
+    <PackageReference Include="PDFsharp-WPF" Version="6.1.1" />
     <ProjectReference Include="..\DomainModel\CafeSelfService.DomainModel.csproj">
       <Project>{948A4897-F0A3-4403-9F4C-F213C543BBB7}</Project>
       <Name>CafeSelfService.DomainModel</Name>

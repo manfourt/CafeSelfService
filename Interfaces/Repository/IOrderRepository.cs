@@ -14,6 +14,6 @@ namespace CafeSelfService.Interfaces.Repository
         // Заказы для администратора и сохранение состава позиций.
         List<tableorder> GetPaidOrdersForAdministrator(string administratorLogin);
         bool TryChangeOrderStatus(string administratorLogin, int id, OrderStatusDto expected, OrderStatusDto next);
-        void SaveIngredientsSnapshot(int orderId);
+        void SaveOrderItemIngredients(int orderItemId, IEnumerable<OrderIngredientDto> ingredients);
     }
 }
