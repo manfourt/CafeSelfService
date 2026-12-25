@@ -10,6 +10,7 @@ namespace CafeSelfService.DTO
         {
             Items = new List<ReceiptItemDto>();
             Payments = new List<ReceiptPaymentDto>();
+            CouponItems = new List<string>();
         }
 
         public int OrderId { get; set; }
@@ -20,6 +21,9 @@ namespace CafeSelfService.DTO
         public decimal Discount { get; set; }
         public decimal Total { get; set; }
         public List<ReceiptPaymentDto> Payments { get; set; }
+        public int? CouponId { get; set; }
+        public decimal CouponPrice { get; set; }
+        public List<string> CouponItems { get; set; }
     }
 
     public class ReceiptItemDto

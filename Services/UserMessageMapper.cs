@@ -42,6 +42,22 @@ namespace CafeSelfService.Services
                     return "Платёжная система отклонила оплату. Проверьте реквизиты или выберите другой способ.";
                 case CheckoutErrorCode.OrderStatusChanged:
                     return "Статус заказа уже изменился или операция недоступна.";
+                case CheckoutErrorCode.CouponAccessDenied:
+                    return "Создавать купоны может только администратор.";
+                case CheckoutErrorCode.CouponInvalidPrice:
+                    return "Цена купона должна быть больше нуля.";
+                case CheckoutErrorCode.CouponInvalidValidUntil:
+                    return "Срок действия купона должен быть в будущем.";
+                case CheckoutErrorCode.CouponEmptyComposition:
+                    return "Выберите хотя бы одно блюдо для купона.";
+                case CheckoutErrorCode.CouponDishNotFound:
+                    return "Некоторые блюда купона не найдены в меню.";
+                case CheckoutErrorCode.CouponPriceTooHigh:
+                    return "Цена купона должна быть меньше обычной стоимости его блюд.";
+                case CheckoutErrorCode.CouponNotFound:
+                    return "Купон не найден.";
+                case CheckoutErrorCode.CouponExpired:
+                    return "Срок действия купона истёк.";
                 default:
                     return "";
             }

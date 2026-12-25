@@ -134,6 +134,17 @@ namespace CafeSelfService.DAL.External
                 AddText(lines, graphics, "", smallFont);
             }
 
+            if (receipt.CouponId.HasValue)
+            {
+                AddRule(lines);
+                AddText(lines, graphics, "Купон №" + receipt.CouponId.Value, headingFont, false, 3);
+                if (receipt.CouponItems != null && receipt.CouponItems.Count > 0)
+                {
+                    AddText(lines, graphics, "Состав: " + string.Join(", ", receipt.CouponItems), bodyFont);
+                }
+                AddText(lines, graphics, string.Format(Culture, "Цена купона: {0:0.00} ₽", receipt.CouponPrice), bodyFont);
+            }
+
             AddRule(lines);
             AddText(lines, graphics, string.Format(Culture, "Сумма: {0:0.00} ₽", receipt.Subtotal), bodyFont);
             if (receipt.Discount > 0)

@@ -8,6 +8,7 @@ namespace CafeSelfService.Interfaces.Repository
     {
         IRepository<tabledish> Dishes { get; }
         IOrderRepository Orders { get; }
+        ICouponRepository Coupons { get; }
         IRepository<tableorderitem> OrderItems { get; }
         IRepository<tablepayment> Payments { get; }
         IAccountRepository Accounts { get; }

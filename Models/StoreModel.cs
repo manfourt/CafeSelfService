@@ -9,8 +9,9 @@ namespace CafeSelfService.Models
     {
         private readonly IDishService dishes;
         private readonly IOrderController orders;
+        private readonly ICouponService coupons;
 
-        public StoreModel(IDishService dishes, IOrderController orders)
+        public StoreModel(IDishService dishes, IOrderController orders, ICouponService coupons)
         {
             if (dishes == null)
             {
@@ -20,8 +21,13 @@ namespace CafeSelfService.Models
             {
                 throw new ArgumentNullException(nameof(orders));
             }
+            if (coupons == null)
+            {
+                throw new ArgumentNullException(nameof(coupons));
+            }
             this.dishes = dishes;
             this.orders = orders;
+            this.coupons = coupons;
         }
 
         public List<DishDto> LoadDishes()
@@ -62,6 +68,31 @@ namespace CafeSelfService.Models
         public OrderDto ChangeQuantity(int lineId, int quantity)
         {
             return orders.ChangeQuantity(lineId, quantity);
+        }
+
+        public IReadOnlyList<CouponDto> GetAvailableCoupons()
+        {
+            return coupons.GetAvailableCoupons();
+        }
+
+        public IReadOnlyList<CouponDto> GetAllCoupons(string administratorLogin)
+        {
+            return coupons.GetAllCoupons(administratorLogin);
+        }
+
+        public int CreateCoupon(string administratorLogin, CreateCouponDto request)
+        {
+            return coupons.CreateCoupon(administratorLogin, request);
+        }
+
+        public OrderDto AddCoupon(int couponId)
+        {
+            return orders.AddCoupon(couponId);
+        }
+
+        public OrderDto RemoveCoupon()
+        {
+            return orders.RemoveCoupon();
         }
 
         public CheckoutQuoteDto BeginCheckout()

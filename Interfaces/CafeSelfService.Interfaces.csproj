@@ -41,6 +41,8 @@
     <Compile Include="DTO\CardDetailsDto.cs" />
     <Compile Include="DTO\CheckoutErrorCode.cs" />
     <Compile Include="DTO\CheckoutQuoteDto.cs" />
+    <Compile Include="DTO\CouponDto.cs" />
+    <Compile Include="DTO\CreateCouponDto.cs" />
     <Compile Include="DTO\CustomerBenefitsDto.cs" />
     <Compile Include="DTO\DishDto.cs" />
     <Compile Include="DTO\DishIngredientDto.cs" />
@@ -53,12 +55,14 @@
     <Compile Include="DTO\PaymentType.cs" />
     <Compile Include="Errors\CheckoutException.cs" />
     <Compile Include="Repository\IAccountRepository.cs" />
+    <Compile Include="Repository\ICouponRepository.cs" />
     <Compile Include="Repository\IDbRepos.cs" />
     <Compile Include="Repository\IOrderRepository.cs" />
     <Compile Include="Repository\IRepository.cs" />
     <Compile Include="Services\IAccountService.cs" />
     <Compile Include="Services\ICardPaymentGateway.cs" />
     <Compile Include="Services\ICheckoutService.cs" />
+    <Compile Include="Services\ICouponService.cs" />
     <Compile Include="Services\IDishService.cs" />
     <Compile Include="Services\IReceiptPrinter.cs" />
     <Compile Include="Services\IOrderController.cs" />

@@ -13,6 +13,8 @@ namespace CafeSelfService.Interfaces.Services
         OrderDto RemoveItem(int lineId);
         bool CanChangeQuantity(int lineId, int quantity);
         OrderDto ChangeQuantity(int lineId, int quantity);
+        OrderDto AddCoupon(int couponId);
+        OrderDto RemoveCoupon();
         CheckoutQuoteDto Pay();
         OrderDto ReturnToCart();
         PaymentResultDto ConfirmPayment(CheckoutQuoteDto quote, PaymentType type, bool useBonus, CardDetailsDto card, bool needReceipt);

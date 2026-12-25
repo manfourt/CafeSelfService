@@ -13,6 +13,7 @@ namespace CafeSelfService.BLL.Services
         private const int MaximumQuantity = 100;
 
         private readonly ICheckoutService checkout;
+        private readonly ICouponService coupons;
         private readonly List<OrderItemDto> items = new List<OrderItemDto>();
         private string customerLogin;
         private DateTime createdAt;
@@ -21,10 +22,12 @@ namespace CafeSelfService.BLL.Services
         private int nextLineId;
         private decimal discountAmount;
         private bool hasOrder;
+        private CouponDto appliedCoupon;
 
-        public OrderController(ICheckoutService checkout)
+        public OrderController(ICheckoutService checkout, ICouponService coupons)
         {
             this.checkout = checkout;
+            this.coupons = coupons;
         }
 
         public OrderDto CreateOrder(string login)
@@ -41,6 +44,7 @@ namespace CafeSelfService.BLL.Services
             orderId = 0;
             nextLineId = 1;
             discountAmount = 0m;
+            appliedCoupon = null;
             hasOrder = true;
             return ToDto();
         }
@@ -153,6 +157,22 @@ namespace CafeSelfService.BLL.Services
             }
             item.Quantity = quantity;
             item.Total = item.Price * item.Quantity;
+            return ToDto();
+        }
+
+        public OrderDto AddCoupon(int couponId)
+        {
+            EnsureOrderExists();
+            EnsureEditable();
+            appliedCoupon = coupons.GetCouponForOrder(couponId);
+            return ToDto();
+        }
+
+        public OrderDto RemoveCoupon()
+        {
+            EnsureOrderExists();
+            EnsureEditable();
+            appliedCoupon = null;
             return ToDto();
         }
 
@@ -286,7 +306,9 @@ namespace CafeSelfService.BLL.Services
 
         private OrderDto ToDto()
         {
-            decimal total = items.Sum(item => item.Total) - discountAmount;
+            decimal couponPrice = appliedCoupon == null ? 0m : appliedCoupon.FixedPrice;
+            int couponDishCount = appliedCoupon == null ? 0 : appliedCoupon.Dishes.Count;
+            decimal total = items.Sum(item => item.Total) + couponPrice - discountAmount;
             return new OrderDto
             {
                 Id = orderId,
@@ -295,7 +317,8 @@ namespace CafeSelfService.BLL.Services
                 Status = status,
                 DiscountAmount = discountAmount,
                 TotalAmount = total,
-                ItemCount = items.Sum(item => item.Quantity),
+                ItemCount = items.Sum(item => item.Quantity) + couponDishCount,
+                Coupon = appliedCoupon,
                 Items = items.Select(item => new OrderItemDto
                 {
                     LineId = item.LineId,

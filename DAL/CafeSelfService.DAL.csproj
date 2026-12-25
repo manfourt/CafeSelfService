@@ -44,6 +44,7 @@
     <Compile Include="External\PaymentSystem.cs" />
     <Compile Include="External\ReceiptPdfPrinter.cs" />
     <Compile Include="Repository\AccountRepository.cs" />
+    <Compile Include="Repository\CouponRepository.cs" />
     <Compile Include="Repository\DbReposPgs.cs" />
     <Compile Include="Repository\DishRepository.cs" />
     <Compile Include="Repository\OrderItemRepository.cs" />

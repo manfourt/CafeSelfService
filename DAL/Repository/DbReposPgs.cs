@@ -11,6 +11,7 @@ namespace CafeSelfService.DAL.Repository
         private readonly CafeDbContext db;
         private DbContextTransaction transaction;
         private DishRepository dishRepository;
+        private CouponRepository couponRepository;
         private OrderRepositoryPgs orderRepository;
         private OrderItemRepository orderItemRepository;
         private PaymentRepositoryPgs paymentRepository;
@@ -42,6 +43,18 @@ namespace CafeSelfService.DAL.Repository
                     orderRepository = new OrderRepositoryPgs(db);
                 }
                 return orderRepository;
+            }
+        }
+
+        public ICouponRepository Coupons
+        {
+            get
+            {
+                if (couponRepository == null)
+                {
+                    couponRepository = new CouponRepository(db);
+                }
+                return couponRepository;
             }
         }
 

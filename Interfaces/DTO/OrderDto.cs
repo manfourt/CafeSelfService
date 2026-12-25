@@ -18,5 +18,6 @@ namespace CafeSelfService.DTO
         public decimal TotalAmount { get; set; }
         public int ItemCount { get; set; }
         public List<OrderItemDto> Items { get; set; }
+        public CouponDto Coupon { get; set; }
     }
 }

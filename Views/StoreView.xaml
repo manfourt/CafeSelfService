@@ -4,7 +4,7 @@
              xmlns:local="clr-namespace:CafeSelfService">
         <Grid Background="#F3E9CB">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="230"/>
             <ColumnDefinition/>
         </Grid.ColumnDefinitions>
         <Border Background="{StaticResource Green}" Padding="22,30" Style="{StaticResource PageContent}">
@@ -32,7 +32,7 @@
                             </Style>
                         </Button.Style>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE80A;" FontFamily="Segoe MDL2 Assets" Margin="0,2,14,0" Height="14"/>
+                            <TextBlock Text="&#xE80A;" FontFamily="Segoe MDL2 Assets" Margin="0,2,14,0" Height="14" RenderTransformOrigin="0.5,0.523"/>
                             <TextBlock Text="Меню" FontSize="18"/>
                         </StackPanel>
                     </Button>
@@ -66,6 +66,22 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" Margin="0,2,14,0" Height="12"/>
                             <TextBlock Text="Заказы" FontSize="18"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="Создать купон" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Navigation}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentSection}" Value="Создать купон">
+                                        <Setter Property="Background" Value="#E6CE8B"/>
+                                        <Setter Property="Foreground" Value="#183F32"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" Margin="0,2,14,0" Height="12"/>
+                            <TextBlock Text="Создать купон" FontSize="18"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding NavigateCommand}" CommandParameter="Статистика" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
@@ -106,6 +122,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition/>
                 </Grid.RowDefinitions>
                 <Border Background="#E8D59D" CornerRadius="12" Padding="24,20" Margin="0,0,0,20">
@@ -114,7 +131,52 @@
                         <TextBlock Text="Любимые блюда для быстрого обеда и маленьких перерывов." Foreground="#536344" Margin="0,9,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
-                <Grid Grid.Row="1" Margin="0,0,6,20">
+                <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AvailableCoupons.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="Купоны" FontFamily="Georgia" FontSize="22" Margin="0,0,0,10"/>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding AvailableCoupons}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#FFF8E5" BorderBrush="#C9A85C" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,12,6" Width="285">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding FixedPrice, StringFormat={}{0:0.00} ₽}" FontSize="18" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Id, StringFormat=Купон №{0}}" FontFamily="Georgia" FontSize="19"/>
+                                            </DockPanel>
+                                            <ItemsControl ItemsSource="{Binding Dishes}" Margin="0,8,0,0">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Name, StringFormat=• {0}}" Foreground="#536344" FontSize="12" Margin="0,0,10,4"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="{Binding ValidUntil, StringFormat=Действует до {0:dd.MM.yyyy}}" Foreground="#70765D" FontSize="11" Margin="0,4,0,8"/>
+                                            <Button Content="В корзину" Command="{Binding DataContext.AddCouponCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" Style="{DynamicResource Action}" HorizontalAlignment="Left" Padding="14,7"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+                <Grid Grid.Row="2" Margin="0,0,6,20">
                     <Border Background="#FFF8E5" BorderBrush="#D7C79D" BorderThickness="1" CornerRadius="8" Padding="14,10">
                         <DockPanel>
                             <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="#6C795B"/>
@@ -136,7 +198,7 @@
                         </DockPanel>
                     </Border>
                 </Grid>
-                <Grid Grid.Row="2">
+                <Grid Grid.Row="3">
                     <ListBox ItemsSource="{Binding MenuItems}" SelectedItem="{Binding SelectedDish, Mode=TwoWay}" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -216,6 +278,19 @@
                     </Style>
                 </local:CartForm.Style>
             </local:CartForm>
+            <Grid Grid.Row="1">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CurrentSection}" Value="Создать купон">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <local:CouponsCreationView DataContext="{Binding CouponCreation}"/>
+            </Grid>
             <DockPanel Grid.Row="1">
                 <DockPanel.Style>
                     <Style TargetType="DockPanel">

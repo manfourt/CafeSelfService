@@ -15,17 +15,20 @@ namespace CafeSelfService.BLL.Services
         private readonly IDbRepos db;
         private readonly ICardPaymentGateway cardGateway;
         private readonly IReceiptPrinter receiptPrinter;
+        private readonly ICouponService coupons;
 
-        public CheckoutService(IDbRepos repos, ICardPaymentGateway cardGateway, IReceiptPrinter receiptPrinter)
+        public CheckoutService(IDbRepos repos, ICardPaymentGateway cardGateway, IReceiptPrinter receiptPrinter, ICouponService coupons)
         {
             db = repos;
             this.cardGateway = cardGateway;
             this.receiptPrinter = receiptPrinter;
+            this.coupons = coupons;
         }
 
         public CheckoutQuoteDto GetQuote(OrderDto order)
         {
-            if ((order.Status != OrderStatusDto.Created && order.Status != OrderStatusDto.Unpaid) || order.Items.Count == 0)
+            if ((order.Status != OrderStatusDto.Created && order.Status != OrderStatusDto.Unpaid) ||
+                (order.Items.Count == 0 && order.Coupon == null))
             {
                 throw new CheckoutException(CheckoutErrorCode.EmptyCart);
             }
@@ -41,7 +44,8 @@ namespace CafeSelfService.BLL.Services
 
             CheckoutQuoteDto current = CalculateQuote(order);
             if (current.Total != quote.Total || current.Discount != quote.Discount ||
-                current.AvailableBonus != quote.AvailableBonus)
+                current.AvailableBonus != quote.AvailableBonus || current.CouponId != quote.CouponId ||
+                current.CouponDiscount != quote.CouponDiscount)
             {
                 throw new CheckoutException(CheckoutErrorCode.QuoteChanged);
             }
@@ -66,10 +70,12 @@ namespace CafeSelfService.BLL.Services
                 // Проверяем сумму и списываем бонусы в одной транзакции.
                 CheckoutQuoteDto currentInTransaction = CalculateQuote(order);
                 if (currentInTransaction.Total != quote.Total || currentInTransaction.Discount != quote.Discount ||
-                    currentInTransaction.AvailableBonus < bonus)
+                    currentInTransaction.AvailableBonus < bonus || currentInTransaction.CouponId != quote.CouponId ||
+                    currentInTransaction.CouponDiscount != quote.CouponDiscount)
                 {
                     throw new CheckoutException(CheckoutErrorCode.QuoteChanged);
                 }
+                CouponDto appliedCoupon = order.Coupon == null ? null : coupons.GetCouponForOrder(order.Coupon.Id);
 
                 if (bonus > 0 && !db.Accounts.TryDebitBonus(order.CustomerLogin, bonus))
                 {
@@ -89,14 +95,16 @@ namespace CafeSelfService.BLL.Services
                     customer_type = role.Value,
                     datetime = paidAt,
                     status = (short)OrderStatusDto.Paid,
+                    id_coupon = appliedCoupon == null ? (int?)null : appliedCoupon.Id,
                     totalamount = quote.Total,
                     discountamount = quote.Discount
                 };
                 db.Orders.Create(orderEntity);
                 db.Save();
 
+                List<OrderItemDto> orderLines = BuildOrderLines(order, appliedCoupon);
                 var itemEntities = new List<tableorderitem>();
-                foreach (OrderItemDto item in order.Items)
+                foreach (OrderItemDto item in orderLines)
                 {
                     var itemEntity = new tableorderitem
                     {
@@ -132,9 +140,9 @@ namespace CafeSelfService.BLL.Services
                 }
                 db.Save();
 
-                for (int i = 0; i < order.Items.Count; i++)
+                for (int i = 0; i < orderLines.Count; i++)
                 {
-                    db.Orders.SaveOrderItemIngredients(itemEntities[i].id, order.Items[i].Ingredients);
+                    db.Orders.SaveOrderItemIngredients(itemEntities[i].id, orderLines[i].Ingredients);
                 }
                 db.Commit();
 
@@ -189,14 +197,60 @@ namespace CafeSelfService.BLL.Services
         private CheckoutQuoteDto CalculateQuote(OrderDto order)
         {
             CustomerBenefitsDto benefits = db.Orders.GetCustomerBenefits(order.CustomerLogin);
-            decimal subtotal = order.Items.Sum(item => item.Total);
-            decimal discount = Math.Round(subtotal * benefits.DiscountPercent / 100m, 2, MidpointRounding.AwayFromZero);
+            decimal regularSubtotal = order.Items.Sum(item => item.Total);
+            decimal regularDiscount = Math.Round(regularSubtotal * benefits.DiscountPercent / 100m, 2, MidpointRounding.AwayFromZero);
+            decimal couponPrice = 0m;
+            decimal couponDiscount = 0m;
+            int? couponId = null;
+
+            if (order.Coupon != null)
+            {
+                CouponDto actualCoupon = coupons.GetCouponForOrder(order.Coupon.Id);
+                decimal regularCouponTotal = actualCoupon.Dishes.Sum(dish => dish.Price);
+                couponId = actualCoupon.Id;
+                couponPrice = actualCoupon.FixedPrice;
+                couponDiscount = regularCouponTotal - couponPrice;
+            }
+
             return new CheckoutQuoteDto
             {
-                Discount = discount,
-                Total = subtotal - discount,
-                AvailableBonus = benefits.BonusBalance
+                Discount = regularDiscount + couponDiscount,
+                Total = regularSubtotal - regularDiscount + couponPrice,
+                AvailableBonus = benefits.BonusBalance,
+                CouponId = couponId,
+                CouponDiscount = couponDiscount
             };
+        }
+
+        private static List<OrderItemDto> BuildOrderLines(OrderDto order, CouponDto coupon)
+        {
+            var lines = new List<OrderItemDto>(order.Items);
+            if (coupon == null)
+            {
+                return lines;
+            }
+
+            foreach (DishDto dish in coupon.Dishes)
+            {
+                var item = new OrderItemDto
+                {
+                    DishId = dish.Id,
+                    Name = dish.Name,
+                    Price = dish.Price,
+                    Quantity = 1,
+                    Total = dish.Price
+                };
+                if (dish.Ingredients != null)
+                {
+                    item.Ingredients = dish.Ingredients.Select(ingredient => new OrderIngredientDto
+                    {
+                        Name = ingredient.Name,
+                        Quantity = ingredient.Quantity
+                    }).ToList();
+                }
+                lines.Add(item);
+            }
+            return lines;
         }
 
         private static ReceiptDto BuildReceipt(OrderDto order, int orderId, CheckoutQuoteDto quote, PaymentType type, decimal bonus, DateTime paidAt)
@@ -210,6 +264,12 @@ namespace CafeSelfService.BLL.Services
                 Discount = quote.Discount,
                 Total = quote.Total
             };
+            if (order.Coupon != null)
+            {
+                receipt.CouponId = order.Coupon.Id;
+                receipt.CouponPrice = order.Coupon.FixedPrice;
+                receipt.CouponItems = order.Coupon.Dishes.Select(dish => dish.Name).ToList();
+            }
 
             foreach (OrderItemDto item in order.Items)
             {

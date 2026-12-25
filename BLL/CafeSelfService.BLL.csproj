@@ -39,6 +39,7 @@
     <Reference Include="System.Core" />
     <Compile Include="Services\AccountService.cs" />
     <Compile Include="Services\CheckoutService.cs" />
+    <Compile Include="Services\CouponService.cs" />
     <Compile Include="Services\DishService.cs" />
     <Compile Include="Services\OrderController.cs" />
     <Compile Include="Services\OrderStatusRules.cs" />

@@ -84,6 +84,13 @@
     <Compile Include="Views\StoreView.xaml.cs">
       <DependentUpon>StoreView.xaml</DependentUpon>
     </Compile>
+    <Page Include="Views\CouponsCreationView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\CouponsCreationView.xaml.cs">
+      <DependentUpon>CouponsCreationView.xaml</DependentUpon>
+    </Compile>
     <Page Include="Views\PaymentForm.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -146,6 +153,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ViewModels\RelayCommand.cs" />
+    <Compile Include="ViewModels\CouponCreationViewModel.cs" />
+    <Compile Include="ViewModels\CouponDishOptionViewModel.cs" />
     <Compile Include="ViewModels\IngredientOptionViewModel.cs" />
     <Compile Include="ViewModels\ApplicationViewModel.cs" />
     <Compile Include="Models\AuthModel.cs" />

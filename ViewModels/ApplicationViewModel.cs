@@ -23,6 +23,7 @@ namespace CafeSelfService.ViewModels
         private string searchText = "";
         private string currentSection = "Меню";
         private OrderDto currentOrder;
+        private CouponCreationViewModel couponCreation;
 
         public ICollectionView MenuItems { get; }
         public RelayCommand NavigateCommand { get; }
@@ -34,6 +35,8 @@ namespace CafeSelfService.ViewModels
         public RelayCommand RefreshOrdersCommand { get; }
         public RelayCommand AdvanceOrderCommand { get; }
         public RelayCommand OpenCheckoutCommand { get; }
+        public RelayCommand AddCouponCommand { get; }
+        public RelayCommand RemoveCouponCommand { get; }
         public IReadOnlyList<OrderSummaryDto> Orders { get; private set; }
 
         public string SearchText
@@ -86,6 +89,17 @@ namespace CafeSelfService.ViewModels
 
         public ObservableCollection<OrderItemDto> CartItems { get; } = new ObservableCollection<OrderItemDto>();
         public ObservableCollection<IngredientOptionViewModel> SelectedIngredients { get; } = new ObservableCollection<IngredientOptionViewModel>();
+        public ObservableCollection<CouponDto> AvailableCoupons { get; } = new ObservableCollection<CouponDto>();
+
+        public CouponCreationViewModel CouponCreation
+        {
+            get { return couponCreation; }
+            private set
+            {
+                couponCreation = value;
+                OnPropertyChanged();
+            }
+        }
 
         public bool HasDishDetails
         {
@@ -99,7 +113,7 @@ namespace CafeSelfService.ViewModels
 
         public bool IsCartEmpty
         {
-            get { return CartItems.Count == 0; }
+            get { return CartItems.Count == 0 && (CurrentOrder == null || CurrentOrder.Coupon == null); }
         }
 
         public int CartCount
@@ -180,6 +194,8 @@ namespace CafeSelfService.ViewModels
             MenuItems.Filter = MatchesSearch;
 
             OpenCheckoutCommand = new RelayCommand(parameter => OpenCheckout(), parameter => !IsCartEmpty);
+            AddCouponCommand = new RelayCommand(AddCoupon, parameter => parameter is CouponDto);
+            RemoveCouponCommand = new RelayCommand(parameter => RemoveCoupon());
             NavigateCommand = new RelayCommand(Navigate);
             RefreshOrdersCommand = new RelayCommand(parameter => LoadOrders(), parameter => IsAdministrator);
             AdvanceOrderCommand = new RelayCommand(AdvanceOrder,
@@ -288,12 +304,20 @@ namespace CafeSelfService.ViewModels
         {
             string section = parameter as string;
             if (section == "Меню" || section == "Корзина" ||
-                (IsAdministrator && (section == "Статистика" || section == "Заказы")))
+                (IsAdministrator && (section == "Статистика" || section == "Заказы" || section == "Создать купон")))
             {
                 CurrentSection = section;
                 if (section == "Заказы")
                 {
                     LoadOrders();
+                }
+                else if (section == "Меню")
+                {
+                    ReloadAvailableCoupons();
+                }
+                else if (section == "Создать купон" && CouponCreation != null)
+                {
+                    CouponCreation.RefreshCoupons();
                 }
             }
         }
@@ -388,6 +412,62 @@ namespace CafeSelfService.ViewModels
             }
         }
 
+        private void AddCoupon(object parameter)
+        {
+            CouponDto coupon = parameter as CouponDto;
+            if (coupon == null)
+            {
+                return;
+            }
+            StatusMessage = "";
+            try
+            {
+                RefreshCart(storeModel.AddCoupon(coupon.Id));
+            }
+            catch (CheckoutException ex)
+            {
+                StatusMessage = UserMessageMapper.FromCheckoutError(ex.ErrorCode);
+            }
+            catch (Exception)
+            {
+                StatusMessage = "Не удалось применить купон.";
+            }
+        }
+
+        private void RemoveCoupon()
+        {
+            StatusMessage = "";
+            try
+            {
+                RefreshCart(storeModel.RemoveCoupon());
+            }
+            catch (CheckoutException ex)
+            {
+                StatusMessage = UserMessageMapper.FromCheckoutError(ex.ErrorCode);
+            }
+            catch (Exception)
+            {
+                StatusMessage = "Не удалось убрать купон.";
+            }
+        }
+
+        private void ReloadAvailableCoupons()
+        {
+            try
+            {
+                IReadOnlyList<CouponDto> coupons = storeModel.GetAvailableCoupons();
+                AvailableCoupons.Clear();
+                foreach (CouponDto coupon in coupons)
+                {
+                    AvailableCoupons.Add(coupon);
+                }
+            }
+            catch (Exception)
+            {
+                AvailableCoupons.Clear();
+            }
+        }
+
         public void LoadDishes()
         {
             StatusMessage = "";
@@ -400,6 +480,19 @@ namespace CafeSelfService.ViewModels
                 {
                     Dishes.Add(dish);
                 }
+                if (IsAdministrator)
+                {
+                    if (CouponCreation == null)
+                    {
+                        CouponCreation = new CouponCreationViewModel(storeModel, CurrentOrder.CustomerLogin, Dishes);
+                        OnPropertyChanged(nameof(CouponCreation));
+                    }
+                    else
+                    {
+                        CouponCreation.RefreshCoupons();
+                    }
+                }
+                ReloadAvailableCoupons();
                 OnPropertyChanged(nameof(HasNoResults));
             }
             catch (Exception)

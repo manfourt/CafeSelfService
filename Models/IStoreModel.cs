@@ -14,6 +14,11 @@ namespace CafeSelfService.Models
         OrderDto RemoveItem(int lineId);
         bool CanChangeQuantity(int lineId, int quantity);
         OrderDto ChangeQuantity(int lineId, int quantity);
+        IReadOnlyList<CouponDto> GetAvailableCoupons();
+        IReadOnlyList<CouponDto> GetAllCoupons(string administratorLogin);
+        int CreateCoupon(string administratorLogin, CreateCouponDto request);
+        OrderDto AddCoupon(int couponId);
+        OrderDto RemoveCoupon();
         CheckoutQuoteDto BeginCheckout();
         OrderDto ReturnToCart();
         PaymentResultDto ConfirmPayment(CheckoutQuoteDto quote, PaymentType type, bool useBonus, CardDetailsDto card, bool needReceipt);

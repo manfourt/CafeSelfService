@@ -8,6 +8,14 @@ namespace CafeSelfService.DTO
         QuoteChanged,
         InsufficientBonuses,
         PaymentDeclined,
-        OrderStatusChanged
+        OrderStatusChanged,
+        CouponAccessDenied,
+        CouponInvalidPrice,
+        CouponInvalidValidUntil,
+        CouponEmptyComposition,
+        CouponDishNotFound,
+        CouponPriceTooHigh,
+        CouponNotFound,
+        CouponExpired
     }
 }
