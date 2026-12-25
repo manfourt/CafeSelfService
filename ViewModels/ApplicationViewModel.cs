@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows.Data;
 using System.Windows.Input;
+using CafeSelfService.BLL.Services;
 using CafeSelfService.Configuration;
 using CafeSelfService.DTO;
 using CafeSelfService.Interfaces.Errors;
@@ -24,6 +25,8 @@ namespace CafeSelfService.ViewModels
         private string currentSection = "Меню";
         private OrderDto currentOrder;
         private CouponCreationViewModel couponCreation;
+        private decimal bonusBalance;
+        private readonly Dictionary<int, decimal> activeDiscountPercents = new Dictionary<int, decimal>();
 
         public ICollectionView MenuItems { get; }
         public RelayCommand NavigateCommand { get; }
@@ -85,7 +88,28 @@ namespace CafeSelfService.ViewModels
             }
         }
 
+        // Эффективный доступ к разделам администратора: администратор или привилегированный клиент.
         public bool IsAdministrator { get; }
+        // Бонусный счёт есть только у клиентских аккаунтов, включая привилегированных.
+        public bool HasBonusAccount { get; }
+        public bool IsCustomer
+        {
+            get { return HasBonusAccount; }
+        }
+
+        public decimal BonusBalance
+        {
+            get { return bonusBalance; }
+            private set
+            {
+                if (bonusBalance == value)
+                {
+                    return;
+                }
+                bonusBalance = value;
+                OnPropertyChanged();
+            }
+        }
 
         public ObservableCollection<OrderItemDto> CartItems { get; } = new ObservableCollection<OrderItemDto>();
         public ObservableCollection<IngredientOptionViewModel> SelectedIngredients { get; } = new ObservableCollection<IngredientOptionViewModel>();
@@ -121,9 +145,24 @@ namespace CafeSelfService.ViewModels
             get { return CurrentOrder == null ? 0 : CurrentOrder.ItemCount; }
         }
 
-        public decimal CartTotal
+        public decimal CartOriginalTotal
         {
             get { return CurrentOrder == null ? 0m : CurrentOrder.TotalAmount; }
+        }
+
+        public decimal CartAutomaticDiscount
+        {
+            get { return CartItems.Sum(item => item.DiscountAmount); }
+        }
+
+        public decimal CartTotal
+        {
+            get { return CurrentOrder == null ? 0m : CurrentOrder.TotalAmount - CartAutomaticDiscount; }
+        }
+
+        public bool HasCartDiscount
+        {
+            get { return CartAutomaticDiscount > 0m; }
         }
 
         private string statusMessage = "";
@@ -164,7 +203,8 @@ namespace CafeSelfService.ViewModels
             }
         }
 
-        public ApplicationViewModel(IStoreModel storeModel, OrderDto currentOrder, IDialogService dialogService, DemoPaymentOptions demoPaymentOptions, bool isAdministrator = false)
+        public ApplicationViewModel(IStoreModel storeModel, OrderDto currentOrder, IDialogService dialogService, DemoPaymentOptions demoPaymentOptions,
+            bool isAdministrator = false, bool hasBonusAccount = false)
         {
             if (storeModel == null)
             {
@@ -188,6 +228,7 @@ namespace CafeSelfService.ViewModels
             this.demoPaymentOptions = demoPaymentOptions;
             CurrentOrder = currentOrder;
             IsAdministrator = isAdministrator;
+            HasBonusAccount = hasBonusAccount;
             RefreshCart(currentOrder);
 
             MenuItems = CollectionViewSource.GetDefaultView(Dishes);
@@ -217,6 +258,18 @@ namespace CafeSelfService.ViewModels
             CartItems.Clear();
             foreach (OrderItemDto item in order.Items)
             {
+                item.DiscountPercent = 0m;
+                item.DiscountAmount = 0m;
+                decimal percent;
+                if (activeDiscountPercents.TryGetValue(item.DishId, out percent))
+                {
+                    decimal amount = DiscountRules.CalculateLineDiscount(item.Price, item.Quantity, percent);
+                    if (amount > 0m)
+                    {
+                        item.DiscountPercent = percent;
+                        item.DiscountAmount = amount;
+                    }
+                }
                 CartItems.Add(item);
             }
             NotifyCartChanged();
@@ -227,7 +280,10 @@ namespace CafeSelfService.ViewModels
         {
             OnPropertyChanged(nameof(IsCartEmpty));
             OnPropertyChanged(nameof(CartCount));
+            OnPropertyChanged(nameof(CartOriginalTotal));
+            OnPropertyChanged(nameof(CartAutomaticDiscount));
             OnPropertyChanged(nameof(CartTotal));
+            OnPropertyChanged(nameof(HasCartDiscount));
         }
 
         private void LoadSelectedIngredients(DishDto dish)
@@ -298,6 +354,18 @@ namespace CafeSelfService.ViewModels
             string login = CurrentOrder.CustomerLogin;
             RefreshCart(storeModel.CreateOrder(login));
             CheckoutMessage = payment.IsPaid ? payment.Receipt : "Заказ отменён.";
+            if (payment.IsPaid && HasBonusAccount)
+            {
+                try
+                {
+                    BonusBalance = storeModel.GetBonusBalance(login);
+                    RefreshActiveDiscounts();
+                }
+                catch (Exception)
+                {
+                    StatusMessage = "Не удалось обновить баланс бонусов.";
+                }
+            }
         }
 
         private void Navigate(object parameter)
@@ -314,6 +382,7 @@ namespace CafeSelfService.ViewModels
                 else if (section == "Меню")
                 {
                     ReloadAvailableCoupons();
+                    RefreshActiveDiscounts();
                 }
                 else if (section == "Создать купон" && CouponCreation != null)
                 {
@@ -493,12 +562,59 @@ namespace CafeSelfService.ViewModels
                     }
                 }
                 ReloadAvailableCoupons();
+                if (HasBonusAccount)
+                {
+                    BonusBalance = storeModel.GetBonusBalance(CurrentOrder.CustomerLogin);
+                    RefreshActiveDiscounts();
+                }
                 OnPropertyChanged(nameof(HasNoResults));
             }
             catch (Exception)
             {
                 StatusMessage = "Не удалось подключиться к базе данных. Попробуйте открыть приложение позже.";
             }
+        }
+
+        private void RefreshActiveDiscounts()
+        {
+            activeDiscountPercents.Clear();
+            foreach (DishDto dish in Dishes)
+            {
+                dish.DiscountPercent = 0m;
+                dish.DiscountAmount = 0m;
+            }
+
+            if (!HasBonusAccount)
+            {
+                RefreshCart(CurrentOrder);
+                return;
+            }
+            try
+            {
+                foreach (DishDiscountPreviewDto discount in storeModel.GetActiveDiscounts(CurrentOrder.CustomerLogin))
+                {
+                    activeDiscountPercents[discount.DishId] = discount.DiscountPercent;
+                    DishDto dish = Dishes.FirstOrDefault(item => item.Id == discount.DishId);
+                    if (dish == null)
+                    {
+                        continue;
+                    }
+
+                    decimal amount = DiscountRules.CalculateLineDiscount(dish.Price, 1, discount.DiscountPercent);
+                    if (amount <= 0m)
+                    {
+                        continue;
+                    }
+
+                    dish.DiscountPercent = discount.DiscountPercent;
+                    dish.DiscountAmount = amount;
+                }
+            }
+            catch (Exception)
+            {
+                // Скидка не критична для отображения меню; при оплате она пересчитается заново.
+            }
+            RefreshCart(CurrentOrder);
         }
 
         private bool MatchesSearch(object item)

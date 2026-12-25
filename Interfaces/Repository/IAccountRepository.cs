@@ -6,9 +6,11 @@ namespace CafeSelfService.Interfaces.Repository
         short? SignIn(string login, string password);
         short? GetRole(string login);
         bool TryDebitBonus(string login, decimal amount);
+        bool TryCreditBonus(string login, decimal amount);
+        decimal? GetBonusBalance(string login);
 
 #if DEBUG
-        short? GetTestAccountRole();
+        short? GetTestAccountRole(string login);
 #endif
     }
 }

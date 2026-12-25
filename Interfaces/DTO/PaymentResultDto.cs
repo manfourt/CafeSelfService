@@ -11,6 +11,7 @@ namespace CafeSelfService.DTO
             Items = new List<ReceiptItemDto>();
             Payments = new List<ReceiptPaymentDto>();
             CouponItems = new List<string>();
+            AutomaticDiscountLines = new List<AutomaticDiscountLineDto>();
         }
 
         public int OrderId { get; set; }
@@ -19,11 +20,16 @@ namespace CafeSelfService.DTO
         public List<ReceiptItemDto> Items { get; set; }
         public decimal Subtotal { get; set; }
         public decimal Discount { get; set; }
+        public decimal AutomaticDiscount { get; set; }
+        public List<AutomaticDiscountLineDto> AutomaticDiscountLines { get; set; }
         public decimal Total { get; set; }
         public List<ReceiptPaymentDto> Payments { get; set; }
         public int? CouponId { get; set; }
         public decimal CouponPrice { get; set; }
         public List<string> CouponItems { get; set; }
+        public decimal BonusSpent { get; set; }
+        public decimal AccruedBonus { get; set; }
+        public decimal? BonusBalanceAfter { get; set; }
     }
 
     public class ReceiptItemDto
@@ -55,6 +61,9 @@ namespace CafeSelfService.DTO
     public class PaymentResultDto
     {
         public int OrderId { get; set; }
+        public decimal BonusSpent { get; set; }
+        public decimal AccruedBonus { get; set; }
+        public decimal? BonusBalanceAfter { get; set; }
         public ReceiptPrintResultDto Receipt { get; set; }
     }
 }

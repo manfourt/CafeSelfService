@@ -10,8 +10,9 @@ namespace CafeSelfService.Models
         private readonly IDishService dishes;
         private readonly IOrderController orders;
         private readonly ICouponService coupons;
+        private readonly IAccountService accounts;
 
-        public StoreModel(IDishService dishes, IOrderController orders, ICouponService coupons)
+        public StoreModel(IDishService dishes, IOrderController orders, ICouponService coupons, IAccountService accounts)
         {
             if (dishes == null)
             {
@@ -25,14 +26,29 @@ namespace CafeSelfService.Models
             {
                 throw new ArgumentNullException(nameof(coupons));
             }
+            if (accounts == null)
+            {
+                throw new ArgumentNullException(nameof(accounts));
+            }
             this.dishes = dishes;
             this.orders = orders;
             this.coupons = coupons;
+            this.accounts = accounts;
         }
 
         public List<DishDto> LoadDishes()
         {
             return dishes.GetAllDishes();
+        }
+
+        public decimal GetBonusBalance(string login)
+        {
+            return accounts.GetBonusBalance(login);
+        }
+
+        public IReadOnlyList<DishDiscountPreviewDto> GetActiveDiscounts(string login)
+        {
+            return orders.GetActiveDiscounts(login);
         }
 
         public OrderDto CreateOrder(string login)

@@ -7,6 +7,8 @@ namespace CafeSelfService.Models
     public interface IStoreModel
     {
         List<DishDto> LoadDishes();
+        decimal GetBonusBalance(string login);
+        IReadOnlyList<DishDiscountPreviewDto> GetActiveDiscounts(string login);
         OrderDto CreateOrder(string login);
         OrderDto GetCurrentOrder();
         bool CanAddDish(DishDto dish, IReadOnlyList<OrderIngredientDto> includedIngredients);

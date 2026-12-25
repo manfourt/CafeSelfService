@@ -184,6 +184,11 @@ namespace CafeSelfService.BLL.Services
             return quote;
         }
 
+        public IReadOnlyList<DishDiscountPreviewDto> GetActiveDiscounts(string customerLogin)
+        {
+            return checkout.GetActiveDiscounts(customerLogin);
+        }
+
         public OrderDto ReturnToCart()
         {
             EnsureOrderExists();

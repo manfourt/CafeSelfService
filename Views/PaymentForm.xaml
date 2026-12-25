@@ -22,6 +22,32 @@
             </StackPanel.Style>
             <TextBlock Text="Оплата заказа" FontFamily="Georgia" FontSize="27"/>
             <TextBlock Text="{Binding Quote.Discount, StringFormat=Скидка: {0:0.00} ₽}" Margin="0,14,0,4"/>
+            <StackPanel Margin="0,4,0,4">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Quote.AutomaticDiscountLines.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Скидка:" Foreground="#536344" FontSize="12" FontWeight="SemiBold"/>
+                <ItemsControl ItemsSource="{Binding Quote.AutomaticDiscountLines}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,2,0,0">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding DiscountAmount, StringFormat=−{0:0.00} ₽}" Foreground="#8A4937" FontSize="12"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding DishName}" Foreground="#536344" FontSize="12"/>
+                                    <TextBlock Text="{Binding DiscountPercent, StringFormat= · {0:0}%}" Foreground="#536344" FontSize="12"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
             <TextBlock Text="{Binding Quote.AvailableBonus, StringFormat=Доступно бонусов: {0:0.00}}"/>
             <TextBlock Text="{Binding Quote.Total, StringFormat=К оплате: {0:0.00} ₽}" FontWeight="Bold" Margin="0,5,0,15"/>
             <ComboBox x:Name="PaymentMethodInput" SelectedIndex="{Binding PaymentMethod, Mode=TwoWay}" AutomationProperties.Name="Способ оплаты" Margin="0,0,0,12">

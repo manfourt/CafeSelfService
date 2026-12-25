@@ -8,6 +8,6 @@ namespace CafeSelfService.Services
         object CurrentViewModel { get; }
         event Action<object> CurrentViewModelChanged;
         void Start();
-        void ShowMain(string login, bool isAdministrator);
+        void ShowMain(string login, bool hasManagementAccess, bool hasBonusAccount);
     }
 }

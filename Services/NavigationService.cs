@@ -47,10 +47,11 @@ namespace CafeSelfService.Services
             SetCurrent(new AuthViewModel(authModel, this));
         }
 
-        public void ShowMain(string login, bool isAdministrator)
+        public void ShowMain(string login, bool hasManagementAccess, bool hasBonusAccount)
         {
             OrderDto order = storeModel.CreateOrder(login);
-            var viewModel = new ApplicationViewModel(storeModel, order, dialogService, demoPaymentOptions, isAdministrator);
+            var viewModel = new ApplicationViewModel(storeModel, order, dialogService, demoPaymentOptions,
+                hasManagementAccess, hasBonusAccount);
             SetCurrent(viewModel);
             viewModel.LoadDishes();
         }

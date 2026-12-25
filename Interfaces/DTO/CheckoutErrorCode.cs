@@ -9,6 +9,7 @@ namespace CafeSelfService.DTO
         InsufficientBonuses,
         PaymentDeclined,
         OrderStatusChanged,
+        ManagementAccessDenied,
         CouponAccessDenied,
         CouponInvalidPrice,
         CouponInvalidValidUntil,

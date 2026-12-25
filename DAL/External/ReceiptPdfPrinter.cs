@@ -134,6 +134,17 @@ namespace CafeSelfService.DAL.External
                 AddText(lines, graphics, "", smallFont);
             }
 
+            if (receipt.AutomaticDiscountLines != null && receipt.AutomaticDiscountLines.Count > 0)
+            {
+                AddRule(lines);
+                AddText(lines, graphics, "Скидка:", headingFont, false, 3);
+                foreach (AutomaticDiscountLineDto discount in receipt.AutomaticDiscountLines)
+                {
+                    AddText(lines, graphics, string.Format(Culture, "{0} × {1}: −{2:0.00} ₽ ({3:0}%)",
+                        discount.DishName, discount.Quantity, discount.DiscountAmount, discount.DiscountPercent), smallFont);
+                }
+            }
+
             if (receipt.CouponId.HasValue)
             {
                 AddRule(lines);
@@ -157,6 +168,10 @@ namespace CafeSelfService.DAL.External
             }
             AddRule(lines);
             AddText(lines, graphics, string.Format(Culture, "ИТОГО: {0:0.00} ₽", receipt.Total), totalFont, false, 1);
+            if (receipt.BonusBalanceAfter.HasValue)
+            {
+                AddText(lines, graphics, string.Format(Culture, "Начислено бонусов: {0:0.00}", receipt.AccruedBonus), bodyFont, false, 4);
+            }
             return lines;
         }
 

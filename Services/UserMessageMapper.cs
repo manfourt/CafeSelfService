@@ -42,8 +42,10 @@ namespace CafeSelfService.Services
                     return "Платёжная система отклонила оплату. Проверьте реквизиты или выберите другой способ.";
                 case CheckoutErrorCode.OrderStatusChanged:
                     return "Статус заказа уже изменился или операция недоступна.";
+                case CheckoutErrorCode.ManagementAccessDenied:
+                    return "Недостаточно прав для управления заказами.";
                 case CheckoutErrorCode.CouponAccessDenied:
-                    return "Создавать купоны может только администратор.";
+                    return "Недостаточно прав для создания купонов.";
                 case CheckoutErrorCode.CouponInvalidPrice:
                     return "Цена купона должна быть больше нуля.";
                 case CheckoutErrorCode.CouponInvalidValidUntil:

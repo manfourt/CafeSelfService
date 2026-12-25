@@ -18,7 +18,16 @@
                     <TextBlock Text="{Binding SelectedDish.Category}" Foreground="#70765D" Margin="0,0,0,14"/>
                     <TextBlock Text="{Binding SelectedDish.Name}" FontFamily="Georgia" FontSize="30" TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding SelectedDish.Description}" TextWrapping="Wrap" FontSize="16" LineHeight="25" Margin="0,20,0,24"/>
-                    <TextBlock Text="{Binding SelectedDish.Price, StringFormat={}{0:0.##} ₽}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,20"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                        <TextBlock Text="{Binding SelectedDish.Price, StringFormat={}{0:0.##} ₽}" Foreground="#8B8B70" FontSize="18" TextDecorations="Strikethrough"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Visibility="{Binding SelectedDish.HasDiscount, Converter={StaticResource BoolVisibility}}"/>
+                        <TextBlock Text="{Binding SelectedDish.FinalPrice, StringFormat={}{0:0.##} ₽}" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Border Background="#183F32" CornerRadius="8" Padding="8,4" Margin="12,0,0,0" VerticalAlignment="Center"
+                                Visibility="{Binding SelectedDish.HasDiscount, Converter={StaticResource BoolVisibility}}">
+                            <TextBlock Text="{Binding SelectedDish.DiscountPercent, StringFormat=−{0:0}%}" Foreground="#E6CE8B" FontSize="13" FontWeight="Bold"/>
+                        </Border>
+                    </StackPanel>
                     <TextBlock Text="Состав блюда" FontFamily="Georgia" FontSize="21" Margin="0,0,0,4"/>
                     <TextBlock Text="Снимите галочку, чтобы исключить ингредиент из блюда." Foreground="#70765D" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
                     <ItemsControl ItemsSource="{Binding SelectedIngredients}" Margin="0,0,0,16">

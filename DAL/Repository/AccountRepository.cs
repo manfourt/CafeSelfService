@@ -44,12 +44,31 @@ namespace CafeSelfService.DAL.Repository
                 new NpgsqlParameter("bonus", amount), new NpgsqlParameter("login", login)) == 1;
         }
 
+        public bool TryCreditBonus(string login, decimal amount)
+        {
+            if (amount <= 0m)
+            {
+                return false;
+            }
+
+            return db.Database.ExecuteSqlCommand(
+                "UPDATE public.tableuser SET bonusbalance = COALESCE(bonusbalance, 0) + @bonus WHERE login = @login AND type = 0",
+                new NpgsqlParameter("bonus", amount), new NpgsqlParameter("login", login)) == 1;
+        }
+
+        public decimal? GetBonusBalance(string login)
+        {
+            return db.Database.SqlQuery<decimal?>(
+                "SELECT COALESCE(bonusbalance, 0) FROM public.tableuser WHERE login = @login AND type = 0",
+                new NpgsqlParameter("login", login)).SingleOrDefault();
+        }
+
 #if DEBUG
-        public short? GetTestAccountRole()
+        public short? GetTestAccountRole(string login)
         {
             return db.Database.SqlQuery<short?>(
-                "SELECT type FROM public.tableuser WHERE login = @login",
-                new NpgsqlParameter("login", "test_client")).SingleOrDefault();
+                "SELECT type FROM public.tableuser WHERE login = @login AND type = 0",
+                new NpgsqlParameter("login", login)).SingleOrDefault();
         }
 #endif
 

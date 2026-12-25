@@ -115,7 +115,16 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <DockPanel Margin="0,0,0,22">
-                <TextBlock DockPanel.Dock="Right" Text="ПРИЯТНОГО АППЕТИТА" FontSize="10" Foreground="#6B765A" VerticalAlignment="Center"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#E8D59D" CornerRadius="10" Padding="12,6" Margin="0,0,16,0"
+                            Visibility="{Binding IsCustomer, Converter={StaticResource BoolVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Бонусы: " Foreground="#183F32" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding BonusBalance, StringFormat={}{0:0.00}}" Foreground="#183F32" FontWeight="Bold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="ПРИЯТНОГО АППЕТИТА" FontSize="10" Foreground="#6B765A" VerticalAlignment="Center"/>
+                </StackPanel>
                 <TextBlock Text="{Binding CurrentSection}" FontFamily="Georgia" FontSize="30"/>
             </DockPanel>
             <Grid Grid.Row="1" Style="{StaticResource MenuPanel}">
@@ -244,7 +253,16 @@
                                     <TextBlock Grid.Row="1" Text="{Binding Name}" FontFamily="Georgia" FontSize="22" TextWrapping="Wrap" Margin="0,18,0,10"/>
                                     <TextBlock Grid.Row="2" Text="{Binding Description}" TextWrapping="Wrap" Foreground="#70765D" FontSize="13" LineHeight="20"/>
                                     <DockPanel Grid.Row="3" Margin="0,16,0,0">
-                                        <TextBlock Text="{Binding Price, StringFormat={}{0:0} ₽}" FontSize="23" FontWeight="SemiBold"/>
+                                        <Border DockPanel.Dock="Right" Background="#183F32" CornerRadius="8" Padding="7,3" VerticalAlignment="Center"
+                                                Visibility="{Binding HasDiscount, Converter={StaticResource BoolVisibility}}">
+                                            <TextBlock Text="{Binding DiscountPercent, StringFormat=−{0:0}%}" Foreground="#E6CE8B" FontSize="12" FontWeight="Bold"/>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                            <TextBlock Text="{Binding Price, StringFormat={}{0:0.##} ₽}" Foreground="#8B8B70" FontSize="15" TextDecorations="Strikethrough"
+                                                       VerticalAlignment="Bottom" Margin="0,0,8,3"
+                                                       Visibility="{Binding HasDiscount, Converter={StaticResource BoolVisibility}}"/>
+                                            <TextBlock Text="{Binding FinalPrice, StringFormat={}{0:0.##} ₽}" FontSize="23" FontWeight="SemiBold"/>
+                                        </StackPanel>
                                     </DockPanel>
                                 </Grid>
                             </DataTemplate>

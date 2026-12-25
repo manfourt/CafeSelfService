@@ -54,7 +54,16 @@
                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,15,0">
                                 <TextBlock Text="{Binding Name}" FontSize="19" FontFamily="Georgia" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding Price, StringFormat={}{0:0.##} ₽ / шт.}" Foreground="#70765D" Margin="0,6,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBlock Text="{Binding Price, StringFormat={}{0:0.##} ₽ / шт.}" Foreground="#8B8B70" TextDecorations="Strikethrough" FontSize="12"
+                                               VerticalAlignment="Center" Margin="0,0,7,0"
+                                               Visibility="{Binding HasDiscount, Converter={StaticResource BoolVisibility}}"/>
+                                    <TextBlock Text="{Binding FinalPrice, StringFormat={}{0:0.##} ₽ / шт.}" Foreground="#536344" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Border Background="#183F32" CornerRadius="7" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                            Visibility="{Binding HasDiscount, Converter={StaticResource BoolVisibility}}">
+                                        <TextBlock Text="{Binding DiscountPercent, StringFormat=−{0:0}%}" Foreground="#E6CE8B" FontSize="11" FontWeight="Bold"/>
+                                    </Border>
+                                </StackPanel>
                                 <TextBlock Text="{Binding ExcludedIngredients, Converter={StaticResource ExcludedText}}" Foreground="#8A4937" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -73,7 +82,12 @@
                                     <Button Content="+" Padding="10,3" Style="{DynamicResource Action}" Command="{Binding DataContext.IncreaseQuantityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" AutomationProperties.Name="Увеличить количество"/>
                                 </StackPanel>
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat={}{0:0.##} ₽}" VerticalAlignment="Center" FontSize="20" Margin="0,0,18,0"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+                                <TextBlock Text="{Binding Total, StringFormat={}{0:0.##} ₽}" Foreground="#8B8B70" TextDecorations="Strikethrough" FontSize="14"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"
+                                           Visibility="{Binding HasDiscount, Converter={StaticResource BoolVisibility}}"/>
+                                <TextBlock Text="{Binding FinalTotal, StringFormat={}{0:0.##} ₽}" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold"/>
+                            </StackPanel>
                             <Button Grid.Column="2" Content="Убрать" Style="{DynamicResource Action}" VerticalAlignment="Center" Command="{Binding DataContext.RemoveFromCartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" AutomationProperties.Name="Убрать блюдо"/>
                         </Grid>
                     </Border>
@@ -87,7 +101,15 @@
             </StackPanel>
             <Border Grid.Row="2" BorderBrush="#DDD0AC" BorderThickness="0,1,0,0" Padding="0,20,0,0">
                 <StackPanel>
-                <DockPanel><TextBlock Text="Итого" FontFamily="Georgia" FontSize="25"/><TextBlock Text="{Binding CartTotal, StringFormat={}{0:0.##} ₽}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Right"/></DockPanel>
+                <DockPanel>
+                    <TextBlock Text="Итого" FontFamily="Georgia" FontSize="25"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CartOriginalTotal, StringFormat={}{0:0.##} ₽}" Foreground="#8B8B70" TextDecorations="Strikethrough" FontSize="16"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Visibility="{Binding HasCartDiscount, Converter={StaticResource BoolVisibility}}"/>
+                        <TextBlock Text="{Binding CartTotal, StringFormat={}{0:0.##} ₽}" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DockPanel>
                     <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto">
                         <TextBlock Text="{Binding CheckoutMessage}" TextWrapping="Wrap" Margin="0,10,0,0"/>
                     </ScrollViewer>

@@ -35,6 +35,35 @@ namespace CafeSelfService.BLL.Services
             return CalculateQuote(order);
         }
 
+        public IReadOnlyList<DishDiscountPreviewDto> GetActiveDiscounts(string customerLogin)
+        {
+            var result = new List<DishDiscountPreviewDto>();
+            if (db.Accounts.GetRole(customerLogin) != 0)
+            {
+                return result;
+            }
+
+            DateTime now = db.Orders.GetDatabaseTime();
+            List<DishPurchaseStatsDto> history = db.Orders.GetDishPurchaseStats(
+                customerLogin,
+                now.AddDays(-DiscountRules.HistoryDays),
+                now);
+            foreach (DishPurchaseStatsDto item in DiscountRules.SelectTopDishes(history))
+            {
+                decimal percent = DiscountRules.GetPercent(item.OrderCount, now);
+                if (percent > 0m)
+                {
+                    result.Add(new DishDiscountPreviewDto
+                    {
+                        DishId = item.DishId,
+                        DishName = item.DishName,
+                        DiscountPercent = percent
+                    });
+                }
+            }
+            return result;
+        }
+
         public PaymentResultDto Pay(OrderDto order, CheckoutQuoteDto quote, PaymentType type, bool useBonus, CardDetailsDto card, bool needReceipt)
         {
             if (order.Status != OrderStatusDto.Unpaid)
@@ -45,7 +74,7 @@ namespace CafeSelfService.BLL.Services
             CheckoutQuoteDto current = CalculateQuote(order);
             if (current.Total != quote.Total || current.Discount != quote.Discount ||
                 current.AvailableBonus != quote.AvailableBonus || current.CouponId != quote.CouponId ||
-                current.CouponDiscount != quote.CouponDiscount)
+                current.CouponDiscount != quote.CouponDiscount || current.AutomaticDiscount != quote.AutomaticDiscount)
             {
                 throw new CheckoutException(CheckoutErrorCode.QuoteChanged);
             }
@@ -63,6 +92,8 @@ namespace CafeSelfService.BLL.Services
                 throw new CheckoutException(CheckoutErrorCode.PaymentDeclined);
             }
 
+            decimal accruedBonus = 0m;
+            decimal? bonusBalanceAfter = null;
             PaymentResultDto result;
             db.BeginTransaction();
             try
@@ -71,7 +102,8 @@ namespace CafeSelfService.BLL.Services
                 CheckoutQuoteDto currentInTransaction = CalculateQuote(order);
                 if (currentInTransaction.Total != quote.Total || currentInTransaction.Discount != quote.Discount ||
                     currentInTransaction.AvailableBonus < bonus || currentInTransaction.CouponId != quote.CouponId ||
-                    currentInTransaction.CouponDiscount != quote.CouponDiscount)
+                    currentInTransaction.CouponDiscount != quote.CouponDiscount ||
+                    currentInTransaction.AutomaticDiscount != quote.AutomaticDiscount)
                 {
                     throw new CheckoutException(CheckoutErrorCode.QuoteChanged);
                 }
@@ -144,12 +176,36 @@ namespace CafeSelfService.BLL.Services
                 {
                     db.Orders.SaveOrderItemIngredients(itemEntities[i].id, orderLines[i].Ingredients);
                 }
+
+                // Бонусы получает только клиент. База начисления — сумма,
+                // фактически внесённая картой или наличными, без списанных бонусов.
+                if (role.Value == 0)
+                {
+                    accruedBonus = BonusRules.CalculateAccrual(quote.Total - bonus);
+                    if (accruedBonus > 0m && !db.Accounts.TryCreditBonus(order.CustomerLogin, accruedBonus))
+                    {
+                        throw new InvalidOperationException("Customer account was not found.");
+                    }
+
+                    bonusBalanceAfter = db.Accounts.GetBonusBalance(order.CustomerLogin);
+                    if (!bonusBalanceAfter.HasValue)
+                    {
+                        throw new InvalidOperationException("Customer account was not found.");
+                    }
+                }
+
                 db.Commit();
 
-                result = new PaymentResultDto { OrderId = orderEntity.id };
+                result = new PaymentResultDto
+                {
+                    OrderId = orderEntity.id,
+                    BonusSpent = bonus,
+                    AccruedBonus = accruedBonus,
+                    BonusBalanceAfter = bonusBalanceAfter
+                };
                 if (needReceipt)
                 {
-                    ReceiptDto receipt = BuildReceipt(order, orderEntity.id, quote, type, bonus, paidAt);
+                    ReceiptDto receipt = BuildReceipt(order, orderEntity.id, quote, type, bonus, paidAt, accruedBonus, bonusBalanceAfter);
                     try
                     {
                         result.Receipt = receiptPrinter.Save(receipt);
@@ -170,6 +226,7 @@ namespace CafeSelfService.BLL.Services
 
         public IReadOnlyList<OrderSummaryDto> GetOrders(string administratorLogin)
         {
+            EnsureManagementAccess(administratorLogin);
             return db.Orders.GetPaidOrdersForAdministrator(administratorLogin).Select(order =>
             {
                 OrderStatusDto status = (OrderStatusDto)order.status;
@@ -187,6 +244,7 @@ namespace CafeSelfService.BLL.Services
 
         public void AdvanceOrder(string administratorLogin, int id, OrderStatusDto expected)
         {
+            EnsureManagementAccess(administratorLogin);
             OrderStatusDto next = OrderStatusRules.Next(expected);
             if (!db.Orders.TryChangeOrderStatus(administratorLogin, id, expected, next))
             {
@@ -194,11 +252,62 @@ namespace CafeSelfService.BLL.Services
             }
         }
 
+        private void EnsureManagementAccess(string login)
+        {
+            short? role = db.Accounts.GetRole(login);
+            if (!AccessRules.CanManage(role, login))
+            {
+                throw new CheckoutException(CheckoutErrorCode.ManagementAccessDenied);
+            }
+        }
+
         private CheckoutQuoteDto CalculateQuote(OrderDto order)
         {
             CustomerBenefitsDto benefits = db.Orders.GetCustomerBenefits(order.CustomerLogin);
             decimal regularSubtotal = order.Items.Sum(item => item.Total);
-            decimal regularDiscount = Math.Round(regularSubtotal * benefits.DiscountPercent / 100m, 2, MidpointRounding.AwayFromZero);
+            DateTime checkoutTime = db.Orders.GetDatabaseTime();
+            var automaticLines = new List<AutomaticDiscountLineDto>();
+            decimal automaticDiscount = 0m;
+            short? role = db.Accounts.GetRole(order.CustomerLogin);
+
+            if (role == 0 && order.Items.Count > 0)
+            {
+                List<DishPurchaseStatsDto> history = db.Orders.GetDishPurchaseStats(
+                    order.CustomerLogin,
+                    checkoutTime.AddDays(-DiscountRules.HistoryDays),
+                    checkoutTime);
+                Dictionary<int, decimal> favouritePercents = DiscountRules.GetFavouriteDiscounts(history, checkoutTime);
+
+                foreach (OrderItemDto item in order.Items)
+                {
+                    decimal percent;
+                    if (!favouritePercents.TryGetValue(item.DishId, out percent))
+                    {
+                        continue;
+                    }
+
+                    decimal originalTotal = item.Price * item.Quantity;
+                    decimal lineDiscount = DiscountRules.CalculateLineDiscount(item.Price, item.Quantity, percent);
+                    if (lineDiscount <= 0m)
+                    {
+                        continue;
+                    }
+
+                    automaticLines.Add(new AutomaticDiscountLineDto
+                    {
+                        DishId = item.DishId,
+                        DishName = item.Name,
+                        Price = item.Price,
+                        Quantity = item.Quantity,
+                        DiscountPercent = percent,
+                        OriginalTotal = originalTotal,
+                        DiscountAmount = lineDiscount,
+                        PayableTotal = originalTotal - lineDiscount
+                    });
+                    automaticDiscount += lineDiscount;
+                }
+            }
+
             decimal couponPrice = 0m;
             decimal couponDiscount = 0m;
             int? couponId = null;
@@ -214,8 +323,10 @@ namespace CafeSelfService.BLL.Services
 
             return new CheckoutQuoteDto
             {
-                Discount = regularDiscount + couponDiscount,
-                Total = regularSubtotal - regularDiscount + couponPrice,
+                Discount = automaticDiscount + couponDiscount,
+                AutomaticDiscount = automaticDiscount,
+                AutomaticDiscountLines = automaticLines,
+                Total = regularSubtotal - automaticDiscount + couponPrice,
                 AvailableBonus = benefits.BonusBalance,
                 CouponId = couponId,
                 CouponDiscount = couponDiscount
@@ -253,7 +364,8 @@ namespace CafeSelfService.BLL.Services
             return lines;
         }
 
-        private static ReceiptDto BuildReceipt(OrderDto order, int orderId, CheckoutQuoteDto quote, PaymentType type, decimal bonus, DateTime paidAt)
+        private static ReceiptDto BuildReceipt(OrderDto order, int orderId, CheckoutQuoteDto quote, PaymentType type, decimal bonus, DateTime paidAt,
+            decimal accruedBonus, decimal? bonusBalanceAfter)
         {
             var receipt = new ReceiptDto
             {
@@ -262,7 +374,13 @@ namespace CafeSelfService.BLL.Services
                 CustomerLogin = order.CustomerLogin,
                 Subtotal = quote.Total + quote.Discount,
                 Discount = quote.Discount,
-                Total = quote.Total
+                AutomaticDiscount = quote.AutomaticDiscount,
+                AutomaticDiscountLines = new List<AutomaticDiscountLineDto>(
+                    quote.AutomaticDiscountLines ?? new List<AutomaticDiscountLineDto>()),
+                Total = quote.Total,
+                BonusSpent = bonus,
+                AccruedBonus = accruedBonus,
+                BonusBalanceAfter = bonusBalanceAfter
             };
             if (order.Coupon != null)
             {

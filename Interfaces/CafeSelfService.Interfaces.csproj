@@ -38,6 +38,7 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Compile Include="DTO\AuthResultDto.cs" />
+    <Compile Include="DTO\AutomaticDiscountDto.cs" />
     <Compile Include="DTO\CardDetailsDto.cs" />
     <Compile Include="DTO\CheckoutErrorCode.cs" />
     <Compile Include="DTO\CheckoutQuoteDto.cs" />

@@ -21,12 +21,19 @@ namespace CafeSelfService.BLL.Services
         {
             try
             {
-                short? role = db.Accounts.GetTestAccountRole();
-                if (!role.HasValue)
+                string testLogin = AccessRules.PrivilegedClientLogin;
+                short? role = db.Accounts.GetTestAccountRole(testLogin);
+                if (role != 0)
                 {
                     return new AuthResultDto { Error = AuthErrorCode.TestAccountNotFound };
                 }
-                return new AuthResultDto { Role = role, Error = AuthErrorCode.None };
+                return new AuthResultDto
+                {
+                    Login = testLogin,
+                    Role = role,
+                    HasManagementAccess = AccessRules.CanManage(role, testLogin),
+                    Error = AuthErrorCode.None
+                };
             }
             catch (Exception)
             {
@@ -72,7 +79,18 @@ namespace CafeSelfService.BLL.Services
                 return new AuthResultDto { Error = AuthErrorCode.InvalidCredentials };
             }
 
-            return new AuthResultDto { Role = role, Error = AuthErrorCode.None };
+            return new AuthResultDto
+            {
+                Login = login,
+                Role = role,
+                HasManagementAccess = AccessRules.CanManage(role, login),
+                Error = AuthErrorCode.None
+            };
+        }
+
+        public decimal GetBonusBalance(string login)
+        {
+            return db.Accounts.GetBonusBalance(login) ?? 0m;
         }
     }
 }

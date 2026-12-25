@@ -13,7 +13,9 @@ namespace CafeSelfService.DTO
 
     public class AuthResultDto
     {
+        public string Login { get; set; }
         public short? Role { get; set; }
+        public bool HasManagementAccess { get; set; }
         public AuthErrorCode Error { get; set; }
     }
 }

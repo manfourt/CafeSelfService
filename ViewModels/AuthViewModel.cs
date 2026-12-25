@@ -130,7 +130,7 @@ namespace CafeSelfService.ViewModels
                 return;
             }
 
-            navigation.ShowMain(loginValue, result.Role == 1);
+            navigation.ShowMain(result.Login ?? loginValue, result.HasManagementAccess, result.Role == 0);
         }
 
         private void SignInForTesting()
@@ -140,12 +140,12 @@ namespace CafeSelfService.ViewModels
 #if DEBUG
             AuthResultDto result = model.SignInForTesting();
             Error = UserMessageMapper.FromAuthError(result.Error);
-            if (!result.Role.HasValue)
+            if (!result.Role.HasValue || string.IsNullOrEmpty(result.Login))
             {
                 return;
             }
 
-            navigation.ShowMain("test_client", result.Role == 1);
+            navigation.ShowMain(result.Login, result.HasManagementAccess, result.Role == 0);
 #endif
         }
 

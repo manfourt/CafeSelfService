@@ -147,7 +147,7 @@ namespace CafeSelfService.BLL.Services
         private void EnsureAdministrator(string administratorLogin)
         {
             short? role = db.Accounts.GetRole(administratorLogin);
-            if (!role.HasValue || role.Value != 1)
+            if (!AccessRules.CanManage(role, administratorLogin))
             {
                 throw new CheckoutException(CheckoutErrorCode.CouponAccessDenied);
             }
