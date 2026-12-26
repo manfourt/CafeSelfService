@@ -16,11 +16,11 @@ namespace CafeSelfService.DAL.External
         private const double Width = 226.77;
         private const double Margin = 14;
         private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("ru-RU");
-        private readonly XFont titleFont = new XFont("Segoe UI", 18, XFontStyleEx.Bold);
-        private readonly XFont headingFont = new XFont("Segoe UI", 10, XFontStyleEx.Bold);
-        private readonly XFont bodyFont = new XFont("Segoe UI", 9, XFontStyleEx.Regular);
-        private readonly XFont smallFont = new XFont("Segoe UI", 8, XFontStyleEx.Regular);
-        private readonly XFont totalFont = new XFont("Segoe UI", 12, XFontStyleEx.Bold);
+        private readonly XFont titleFont = new XFont("Rubik", 18, XFontStyleEx.Bold);
+        private readonly XFont headingFont = new XFont("Rubik", 10, XFontStyleEx.Bold);
+        private readonly XFont bodyFont = new XFont("Rubik", 9, XFontStyleEx.Regular);
+        private readonly XFont smallFont = new XFont("Rubik", 8, XFontStyleEx.Regular);
+        private readonly XFont totalFont = new XFont("Rubik", 12, XFontStyleEx.Bold);
 
         public ReceiptPrintResultDto Save(ReceiptDto receipt)
         {

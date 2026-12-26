@@ -55,9 +55,9 @@ namespace CafeSelfService.Services
 
         private static void Draw(XGraphics graphics, StatisticsReportDto report, MemoryStream popularity, MemoryStream weekdays)
         {
-            var titleFont = new XFont("Segoe UI", 22, XFontStyleEx.Bold);
-            var textFont = new XFont("Segoe UI", 12, XFontStyleEx.Regular);
-            var headingFont = new XFont("Segoe UI", 13, XFontStyleEx.Bold);
+            var titleFont = new XFont("Rubik", 22, XFontStyleEx.Bold);
+            var textFont = new XFont("Rubik", 12, XFontStyleEx.Regular);
+            var headingFont = new XFont("Rubik", 13, XFontStyleEx.Bold);
 
             graphics.DrawString("Статистика продаж", titleFont, XBrushes.Black, Margin, 20);
             graphics.DrawString(string.Format(Culture, "Период: {0:dd.MM.yyyy} — {1:dd.MM.yyyy}", report.From, report.To), textFont, XBrushes.Black, Margin, 54);

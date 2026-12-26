@@ -16,6 +16,8 @@ namespace CafeSelfService.DTO
         public decimal DiscountAmount { get; set; }
         public bool HasDiscount { get; set; }
         public decimal FinalPrice { get; set; }
+        public string ImagePath { get; set; }
+        public bool HasImage { get; set; }
         public List<DishIngredientDto> Ingredients { get; set; }
 
         public DishDto()

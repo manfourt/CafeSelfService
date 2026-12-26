@@ -4,7 +4,7 @@
  xmlns:local="clr-namespace:CafeSelfService"
  xmlns:vm="clr-namespace:CafeSelfService.ViewModels"
  Title="Кафе • касса самообслуживания" Width="1180" Height="790" MinWidth="820" MinHeight="600"
- Background="#F3E9CB" Foreground="#203F33" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen">
+ Background="#F3E9CB" Foreground="#203F33" FontFamily="{StaticResource AppFont}" FontSize="14" WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:AuthViewModel}">
             <local:AuthView/>

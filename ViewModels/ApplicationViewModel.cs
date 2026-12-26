@@ -20,6 +20,7 @@ namespace CafeSelfService.ViewModels
         private readonly IDialogService dialogService;
         private readonly DemoPaymentOptions demoPaymentOptions;
         private DishDto selectedDish;
+        private bool isCartDishPreview;
         private string searchText = "";
         private string currentSection = "Меню";
         private OrderDto currentOrder;
@@ -30,6 +31,7 @@ namespace CafeSelfService.ViewModels
         public RelayCommand NavigateCommand { get; }
         public RelayCommand CloseDishCommand { get; }
         public RelayCommand AddToCartCommand { get; }
+        public RelayCommand OpenCartItemCommand { get; }
         public RelayCommand RemoveFromCartCommand { get; }
         public RelayCommand IncreaseQuantityCommand { get; }
         public RelayCommand DecreaseQuantityCommand { get; }
@@ -129,6 +131,26 @@ namespace CafeSelfService.ViewModels
             get { return SelectedDish != null; }
         }
 
+        public bool IsCartDishPreview
+        {
+            get { return isCartDishPreview; }
+        }
+
+        public bool CanAddSelectedDishToCart
+        {
+            get { return SelectedDish != null && !isCartDishPreview; }
+        }
+
+        public bool CanEditSelectedIngredients
+        {
+            get { return SelectedDish != null && !isCartDishPreview; }
+        }
+
+        public bool ShowIngredientError
+        {
+            get { return CanEditSelectedIngredients && !HasSelectedIngredients; }
+        }
+
         public bool HasSelectedIngredients
         {
             get { return SelectedIngredients.Any(ingredient => ingredient.IsIncluded); }
@@ -172,11 +194,7 @@ namespace CafeSelfService.ViewModels
             get { return selectedDish; }
             set
             {
-                selectedDish = value;
-                LoadSelectedIngredients(value);
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasDishDetails));
-                CommandManager.InvalidateRequerySuggested();
+                SetSelectedDish(value, false, null);
             }
         }
 
@@ -241,8 +259,9 @@ namespace CafeSelfService.ViewModels
             RefreshOrdersCommand = new RelayCommand(parameter => LoadOrders(), parameter => IsAdministrator);
             AdvanceOrderCommand = new RelayCommand(AdvanceOrder,
                 parameter => IsAdministrator && parameter is OrderSummaryDto order && order.CanAdvance);
-            CloseDishCommand = new RelayCommand(parameter => SelectedDish = null);
+            CloseDishCommand = new RelayCommand(parameter => SetSelectedDish(null, false, null));
             AddToCartCommand = new RelayCommand(AddSelectedDish, parameter => CanAddSelectedDish());
+            OpenCartItemCommand = new RelayCommand(OpenCartItem, parameter => parameter is OrderItemDto);
             RemoveFromCartCommand = new RelayCommand(RemoveCartItem);
             IncreaseQuantityCommand = new RelayCommand(
                 parameter => ChangeQuantity(parameter, 1),
@@ -274,7 +293,21 @@ namespace CafeSelfService.ViewModels
             OnPropertyChanged(nameof(HasCartDiscount));
         }
 
-        private void LoadSelectedIngredients(DishDto dish)
+        private void SetSelectedDish(DishDto dish, bool fromCart, ICollection<string> excludedIngredients)
+        {
+            selectedDish = dish;
+            isCartDishPreview = dish != null && fromCart;
+            LoadSelectedIngredients(dish, excludedIngredients);
+            OnPropertyChanged(nameof(SelectedDish));
+            OnPropertyChanged(nameof(HasDishDetails));
+            OnPropertyChanged(nameof(IsCartDishPreview));
+            OnPropertyChanged(nameof(CanAddSelectedDishToCart));
+            OnPropertyChanged(nameof(CanEditSelectedIngredients));
+            OnPropertyChanged(nameof(ShowIngredientError));
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private void LoadSelectedIngredients(DishDto dish, ICollection<string> excludedIngredients)
         {
             foreach (IngredientOptionViewModel option in SelectedIngredients)
             {
@@ -287,11 +320,13 @@ namespace CafeSelfService.ViewModels
                 foreach (DishIngredientDto ingredient in dish.Ingredients)
                 {
                     var option = new IngredientOptionViewModel(ingredient);
+                    option.IsIncluded = excludedIngredients == null || !excludedIngredients.Contains(option.Name);
                     option.PropertyChanged += OnSelectedIngredientChanged;
                     SelectedIngredients.Add(option);
                 }
             }
             OnPropertyChanged(nameof(HasSelectedIngredients));
+            OnPropertyChanged(nameof(ShowIngredientError));
         }
 
         private void OnSelectedIngredientChanged(object sender, PropertyChangedEventArgs e)
@@ -299,6 +334,7 @@ namespace CafeSelfService.ViewModels
             if (e.PropertyName == nameof(IngredientOptionViewModel.IsIncluded))
             {
                 OnPropertyChanged(nameof(HasSelectedIngredients));
+                OnPropertyChanged(nameof(ShowIngredientError));
                 CommandManager.InvalidateRequerySuggested();
             }
         }
@@ -444,9 +480,23 @@ namespace CafeSelfService.ViewModels
             }
         }
 
+        private void OpenCartItem(object parameter)
+        {
+            OrderItemDto item = parameter as OrderItemDto;
+            if (item == null)
+            {
+                return;
+            }
+            DishDto dish = Dishes.FirstOrDefault(candidate => candidate.Id == item.DishId);
+            if (dish != null)
+            {
+                SetSelectedDish(dish, true, item.ExcludedIngredients);
+            }
+        }
+
         private bool CanAddSelectedDish()
         {
-            return SelectedDish != null && (SelectedIngredients.Count == 0 || HasSelectedIngredients);
+            return SelectedDish != null && !isCartDishPreview && (SelectedIngredients.Count == 0 || HasSelectedIngredients);
         }
 
         private void RemoveCartItem(object parameter)

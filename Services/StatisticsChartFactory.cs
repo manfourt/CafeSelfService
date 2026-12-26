@@ -9,6 +9,7 @@ namespace CafeSelfService.Services
     // Общая настройка OxyPlot для экрана статистики и её PDF-версии.
     public static class StatisticsChartFactory
     {
+        private const string AppFont = "Rubik";
         private static readonly OxyColor DarkGreen = OxyColor.FromRgb(24, 63, 50);
         private static readonly OxyColor BarColor = OxyColor.FromRgb(40, 86, 61);
         private static readonly OxyColor Cream = OxyColor.FromRgb(255, 248, 229);
@@ -22,7 +23,7 @@ namespace CafeSelfService.Services
                 Background = OxyColors.Transparent,
                 PlotAreaBackground = OxyColors.Transparent,
                 PlotAreaBorderThickness = new OxyThickness(0),
-                DefaultFont = "Segoe UI",
+                DefaultFont = AppFont,
                 DefaultFontSize = 12,
                 TextColor = DarkGreen,
                 IsLegendVisible = false,

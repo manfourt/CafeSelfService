@@ -4,7 +4,7 @@
              xmlns:oxy="http://oxyplot.org/wpf">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
-            <Border Background="#E8D59D" CornerRadius="12" Padding="18,14">
+            <Border Background="#E8D59D" Padding="18,14">
                 <WrapPanel VerticalAlignment="Center">
                     <TextBlock Text="Период:" Foreground="#183F32" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <DatePicker Width="140" SelectedDate="{Binding StartDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
@@ -12,7 +12,7 @@
                     <DatePicker Width="140" SelectedDate="{Binding EndDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
                     <Button Content="Построить" Command="{Binding BuildCommand}" Style="{StaticResource Action}" Padding="16,7" Margin="16,0,0,0"/>
                     <Button Content="Выгрузить в PDF" Command="{Binding ExportPdfCommand}" Style="{StaticResource Action}"
-                            Background="#183F32" Foreground="#FFF6DC" Padding="16,7" Margin="10,0,0,0"/>
+                            Background="#183F32" Padding="16,7" Margin="10,0,0,0" Click="Button_Click"/>
                 </WrapPanel>
             </Border>
 
@@ -35,10 +35,10 @@
                 </TextBlock.Style>
             </TextBlock>
 
-            <Border Background="#183F32" CornerRadius="12" Padding="24,16" Margin="0,16,0,16">
+            <Border Background="#183F32" Padding="24,16" Margin="0,16,0,16">
                 <StackPanel>
                     <TextBlock Text="Выручка за выбранный период" Foreground="#E6CE8B" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Text="{Binding Revenue, StringFormat={}{0:N2} ₽}" Foreground="#FFF6DC" FontFamily="Georgia" FontSize="36" FontWeight="Bold" Margin="0,4,0,0"/>
+                    <TextBlock Text="{Binding Revenue, StringFormat={}{0:N2} ₽}" Foreground="#FFF6DC" FontFamily="{StaticResource AppFont}" FontSize="36" FontWeight="Bold" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
 
@@ -48,13 +48,13 @@
                     <ColumnDefinition Width="16"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Background="#FFF8E5" BorderBrush="#DDD0AC" BorderThickness="1" CornerRadius="12" Padding="18,16">
+                <Border Grid.Column="0" Background="#FFF8E5" BorderBrush="#DDD0AC" BorderThickness="1" Padding="18,16">
                     <StackPanel>
-                        <TextBlock Text="Популярность блюд" FontFamily="Georgia" FontSize="22" Foreground="#183F32"/>
-                        <TextBlock Text="Топ-10 блюд по количеству проданных порций" Foreground="#70765D" FontSize="12" Margin="0,4,0,12" TextWrapping="Wrap"/>
+                        <TextBlock Text="Популярность блюд" FontFamily="{StaticResource AppFont}" FontSize="22" Foreground="#183F32"/>
+                    <TextBlock Text="Топ-10 блюд по количеству проданных порций" Foreground="#70765D" FontSize="12" Margin="0,4,0,12" TextWrapping="Wrap"/>
                         <Grid Height="290">
                             <oxy:PlotView Model="{Binding PopularityModel}" Background="Transparent"/>
-                            <TextBlock Text="Нет оплаченных заказов за период" Foreground="#70765D" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock Text="Нет оплаченных заказов за период" Foreground="#70765D" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -69,13 +69,13 @@
                         </Grid>
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="2" Background="#FFF8E5" BorderBrush="#DDD0AC" BorderThickness="1" CornerRadius="12" Padding="18,16">
+                <Border Grid.Column="2" Background="#FFF8E5" BorderBrush="#DDD0AC" BorderThickness="1" Padding="18,16">
                     <StackPanel>
-                        <TextBlock Text="Заказы по дням недели" FontFamily="Georgia" FontSize="22" Foreground="#183F32"/>
-                        <TextBlock Text="Количество оплаченных заказов с понедельника по воскресенье" Foreground="#70765D" FontSize="12" Margin="0,4,0,12" TextWrapping="Wrap"/>
+                        <TextBlock Text="Заказы по дням недели" FontFamily="{StaticResource AppFont}" FontSize="22" Foreground="#183F32"/>
+                    <TextBlock Text="Количество оплаченных заказов с понедельника по воскресенье" Foreground="#70765D" FontSize="12" Margin="0,4,0,12" TextWrapping="Wrap"/>
                         <Grid Height="290">
                             <oxy:PlotView Model="{Binding WeekdaysModel}" Background="Transparent"/>
-                            <TextBlock Text="Нет оплаченных заказов за период" Foreground="#70765D" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock Text="Нет оплаченных заказов за период" Foreground="#70765D" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed"/>

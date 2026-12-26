@@ -16,7 +16,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <StackPanel Margin="10,0,0,38">
-                    <TextBlock Text="MaKEY" FontFamily="Georgia" FontSize="48" Foreground="#F4E5BA"/>
+                    <TextBlock Text="MaKEY" FontFamily="{StaticResource AppFont}" FontSize="48" Foreground="#F4E5BA"/>
                     <TextBlock Text="КАФЕ - БЫСТРО И СО ВКУСОМ" FontSize="10" Foreground="#BDCCA7" Margin="1,9,0,0"/>
                 </StackPanel>
                 <StackPanel Grid.Row="1">
@@ -68,7 +68,7 @@
                             <TextBlock Text="Заказы" FontSize="18"/>
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding NavigateCommand}" CommandParameter="Создать купон" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="Создать купон" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}" Click="Button_Click" Width="193">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource Navigation}">
                                 <Style.Triggers>
@@ -80,8 +80,8 @@
                             </Style>
                         </Button.Style>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" Margin="0,2,14,0" Height="12"/>
-                            <TextBlock Text="Создать купон" FontSize="18"/>
+                            <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" Margin="0,2,14,0" Height="14"/>
+                            <TextBlock Text="Создать купон" FontSize="18" Width="146"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding NavigateCommand}" CommandParameter="Статистика" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
@@ -103,7 +103,7 @@
                 </StackPanel>
                 <StackPanel Grid.Row="3" Margin="10,0,0,0">
                     <Border Height="1" Background="#41614B" Margin="0,0,0,18"/>
-                    <TextBlock Text="Хорошая еда.&#10;Хороший день." FontFamily="Georgia" FontSize="18" Foreground="#E6CE8B" LineHeight="26"/>
+                    <TextBlock Text="Хорошая еда.&#10;Хороший день." FontFamily="{StaticResource AppFont}" FontSize="18" Foreground="#E6CE8B" LineHeight="26"/>
                     <TextBlock Text="Касса самообслуживания" FontSize="10" Foreground="#BDCCA7" Margin="0,16,0,0"/>
                 </StackPanel>
             </Grid>
@@ -116,7 +116,7 @@
             </Grid.RowDefinitions>
             <DockPanel Margin="0,0,0,22">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#E8D59D" CornerRadius="10" Padding="12,6" Margin="0,0,16,0"
+                    <Border Background="#E8D59D" Padding="12,6" Margin="0,0,16,0"
                             Visibility="{Binding IsCustomer, Converter={StaticResource BoolVisibility}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Бонусы: " Foreground="#183F32" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -125,22 +125,18 @@
                     </Border>
                     <TextBlock Text="ПРИЯТНОГО АППЕТИТА" FontSize="10" Foreground="#6B765A" VerticalAlignment="Center"/>
                 </StackPanel>
-                <TextBlock Text="{Binding CurrentSection}" FontFamily="Georgia" FontSize="30"/>
+                <TextBlock Text="{Binding CurrentSection}" FontFamily="{StaticResource AppFont}" FontSize="30"/>
             </DockPanel>
-            <Grid Grid.Row="1" Style="{StaticResource MenuPanel}">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
-                <Border Background="#E8D59D" CornerRadius="12" Padding="24,20" Margin="0,0,0,20">
+            <ScrollViewer Grid.Row="1" Style="{StaticResource MenuPanel}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          PreviewMouseWheel="MenuScrollViewer_PreviewMouseWheel">
+                <StackPanel>
+                <Border Background="#E8D59D" Padding="24,20" Margin="0,0,0,20">
                     <StackPanel>
-                        <TextBlock Text="Выберите что-нибудь вкусное" FontFamily="Georgia" FontSize="25" TextWrapping="Wrap"/>
+                        <TextBlock Text="Выберите что-нибудь вкусное" FontFamily="{StaticResource AppFont}" FontSize="25" TextWrapping="Wrap"/>
                         <TextBlock Text="Любимые блюда для быстрого обеда и маленьких перерывов." Foreground="#536344" Margin="0,9,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
-                <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                <StackPanel Margin="0,0,0,16">
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
                             <Setter Property="Visibility" Value="Visible"/>
@@ -151,7 +147,7 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <TextBlock Text="Купоны" FontFamily="Georgia" FontSize="22" Margin="0,0,0,10"/>
+                    <TextBlock Text="Купоны" FontFamily="{StaticResource AppFont}" FontSize="22" Margin="0,0,0,10"/>
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding AvailableCoupons}">
                             <ItemsControl.ItemsPanel>
@@ -159,11 +155,11 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#FFF8E5" BorderBrush="#C9A85C" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,12,6" Width="285">
+                                    <Border Background="#FFF8E5" BorderBrush="#C9A85C" BorderThickness="1" Padding="14" Margin="0,0,12,6" Width="285">
                                         <StackPanel>
                                             <DockPanel>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding FixedPrice, StringFormat={}{0:0.00} ₽}" FontSize="18" FontWeight="SemiBold"/>
-                                                <TextBlock Text="{Binding Id, StringFormat=Купон №{0}}" FontFamily="Georgia" FontSize="19"/>
+                                                <TextBlock Text="{Binding Id, StringFormat=Купон №{0}}" FontFamily="{StaticResource AppFont}" FontSize="19"/>
                                             </DockPanel>
                                             <ItemsControl ItemsSource="{Binding Dishes}" Margin="0,8,0,0">
                                                 <ItemsControl.ItemsPanel>
@@ -185,8 +181,8 @@
                         </ItemsControl>
                     </ScrollViewer>
                 </StackPanel>
-                <Grid Grid.Row="2" Margin="0,0,6,20">
-                    <Border Background="#FFF8E5" BorderBrush="#D7C79D" BorderThickness="1" CornerRadius="8" Padding="14,10">
+                <Grid Margin="0,0,6,20">
+                    <Border Background="#FFF8E5" BorderBrush="#D7C79D" BorderThickness="1" Padding="14,10">
                         <DockPanel>
                             <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="#6C795B"/>
                             <Grid>
@@ -207,8 +203,8 @@
                         </DockPanel>
                     </Border>
                 </Grid>
-                <Grid Grid.Row="3">
-                    <ListBox ItemsSource="{Binding MenuItems}" SelectedItem="{Binding SelectedDish, Mode=TwoWay}" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
+                <Grid>
+                    <ListBox ItemsSource="{Binding MenuItems}" SelectedItem="{Binding SelectedDish, Mode=TwoWay}" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel/>
@@ -221,7 +217,7 @@
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="Card" Background="#FFF8E5" BorderBrush="#DDD0AC" BorderThickness="1" CornerRadius="12">
+                                            <Border x:Name="Card" Background="#FFF8E5" BorderBrush="#DDD0AC" BorderThickness="1">
                                                 <ContentPresenter/>
                                             </Border>
                                             <ControlTemplate.Triggers>
@@ -240,20 +236,39 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Grid Width="220" Height="250" Margin="18">
+                                <Grid Width="220" Height="380" Margin="18">
                                     <Grid.RowDefinitions>
+                                        <RowDefinition Height="130"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <Border Background="#E9E9CD" CornerRadius="5" Padding="9,5" HorizontalAlignment="Left">
+                                    <Border Grid.Row="0" Background="#FFFFFF" ClipToBounds="True">
+                                        <Grid>
+                                            <Image Source="{Binding ImagePath}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                                   Visibility="{Binding HasImage, Converter={StaticResource BoolVisibility}}"/>
+                                            <TextBlock Text="Фото блюда" Foreground="#70765D" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasImage}" Value="False">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </Border>
+                                    <Border Grid.Row="1" Background="#E9E9CD" Padding="9,5" HorizontalAlignment="Left" Margin="0,14,0,0">
                                         <TextBlock Text="{Binding Category}" Foreground="#526242" FontSize="11"/>
                                     </Border>
-                                    <TextBlock Grid.Row="1" Text="{Binding Name}" FontFamily="Georgia" FontSize="22" TextWrapping="Wrap" Margin="0,18,0,10"/>
-                                    <TextBlock Grid.Row="2" Text="{Binding Description}" TextWrapping="Wrap" Foreground="#70765D" FontSize="13" LineHeight="20"/>
-                                    <DockPanel Grid.Row="3" Margin="0,16,0,0">
-                                        <Border DockPanel.Dock="Right" Background="#183F32" CornerRadius="8" Padding="7,3" VerticalAlignment="Center"
+                                    <TextBlock Grid.Row="2" Text="{Binding Name}" FontFamily="{StaticResource AppFont}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,8"/>
+                                    <TextBlock Grid.Row="3" Text="{Binding Description}" TextWrapping="Wrap" Foreground="#70765D" FontSize="13" LineHeight="20"/>
+                                    <DockPanel Grid.Row="4" Margin="0,16,0,0">
+                                        <Border DockPanel.Dock="Right" Background="#183F32" Padding="7,3" VerticalAlignment="Center"
                                                 Visibility="{Binding HasDiscount, Converter={StaticResource BoolVisibility}}">
                                             <TextBlock Text="{Binding DiscountPercent, StringFormat=−{0:0}%}" Foreground="#E6CE8B" FontSize="12" FontWeight="Bold"/>
                                         </Border>
@@ -279,11 +294,12 @@
                                 </Style.Triggers>
                             </Style>
                         </StackPanel.Style>
-                        <TextBlock Text="{Binding EmptyMenuMessage}" FontFamily="Georgia" FontSize="25"
+                        <TextBlock Text="{Binding EmptyMenuMessage}" FontFamily="{StaticResource AppFont}" FontSize="25"
                                    HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Grid>
-            </Grid>
+                </StackPanel>
+            </ScrollViewer>
             <local:CartForm Grid.Row="1">
                 <local:CartForm.Style>
                     <Style TargetType="{x:Type local:CartForm}">
@@ -323,7 +339,7 @@
                 <Button DockPanel.Dock="Top" Content="Обновить" Style="{StaticResource Action}"
                         Command="{Binding RefreshOrdersCommand}" HorizontalAlignment="Right" Margin="0,0,0,12"/>
                 <!-- Таблица заказов -->
-                <Border Background="#FFF8E5" CornerRadius="8" BorderBrush="#DDD0AC" BorderThickness="1">
+                <Border Background="#FFF8E5" BorderBrush="#DDD0AC" BorderThickness="1">
                     <DockPanel>
                         <Grid DockPanel.Dock="Top" Margin="12,10,12,8">
                             <Grid.ColumnDefinitions>

@@ -4,7 +4,7 @@
              xmlns:behaviors="clr-namespace:CafeSelfService.Services"
         Title="Оплата заказа" Width="490" SizeToContent="Height" MaxHeight="700"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="#FFF8E5" Foreground="#183F32" FontSize="14">
+        Background="#FFF8E5" Foreground="#183F32" FontFamily="{StaticResource AppFont}" FontSize="14">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="PaymentVisibility"/>
     </Window.Resources>
@@ -20,7 +20,7 @@
                     </Style.Triggers>
                 </Style>
             </StackPanel.Style>
-            <TextBlock Text="Оплата заказа" FontFamily="Georgia" FontSize="27"/>
+            <TextBlock Text="Оплата заказа" FontFamily="{StaticResource AppFont}" FontSize="27"/>
             <TextBlock Text="{Binding Quote.Discount, StringFormat=Скидка: {0:0.00} ₽}" Margin="0,14,0,4"/>
             <StackPanel Margin="0,4,0,4">
                 <StackPanel.Style>
@@ -82,7 +82,7 @@
                 <Button Content="Отменить заказ" Command="{Binding CancelCommand}" HorizontalAlignment="Right" Padding="12,7" Margin="0,8,0,0"/>
         </StackPanel>
         <TextBlock Text="Сотрудник к вам сейчас подойдёт" TextWrapping="Wrap" TextAlignment="Center"
-                   FontFamily="Georgia" FontSize="23" Margin="12,26"
+                   FontFamily="{StaticResource AppFont}" FontSize="23" Margin="12,26"
                    Visibility="{Binding IsWaiting, Converter={StaticResource PaymentVisibility}}"/>
         </Grid>
     </ScrollViewer>

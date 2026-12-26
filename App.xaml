@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
+        <FontFamily x:Key="AppFont">Rubik</FontFamily>
         <Style TargetType="FrameworkElement" x:Key="PageContent"><Style.Triggers><DataTrigger Binding="{Binding HasDishDetails}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style>
         <SolidColorBrush x:Key="Green" Color="#183F32"/>
         <Style x:Key="Action" TargetType="Button">
@@ -14,7 +15,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Body" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}"
+                        <Border x:Name="Body" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
                                 BorderBrush="Transparent" BorderThickness="2">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -38,10 +39,11 @@
             <Setter Property="Margin" Value="0,0,0,8"/>
             <Setter Property="Padding" Value="18,15"/>
             <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFF6DC"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Body" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Body" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
