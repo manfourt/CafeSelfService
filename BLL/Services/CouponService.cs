@@ -106,6 +106,15 @@ namespace CafeSelfService.BLL.Services
             return Map(row, dishes.GetAllDishes().ToDictionary(dish => dish.Id));
         }
 
+        public void DeleteCoupon(string administratorLogin, int couponId)
+        {
+            EnsureAdministrator(administratorLogin);
+            if (!db.Coupons.DeleteCoupon(couponId))
+            {
+                throw new CheckoutException(CheckoutErrorCode.CouponNotFound);
+            }
+        }
+
         private List<CouponDto> LoadCoupons(DateTime now, bool onlyValid)
         {
             Dictionary<int, DishDto> menu = dishes.GetAllDishes().ToDictionary(dish => dish.Id);

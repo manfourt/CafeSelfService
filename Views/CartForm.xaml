@@ -1,7 +1,7 @@
 <UserControl x:Class="CafeSelfService.CartForm"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:converters="clr-namespace:CafeSelfService.Converters">
+             xmlns:converters="clr-namespace:CafeSelfService.Services">
     <UserControl.Resources>
         <converters:ExcludedIngredientsTextConverter x:Key="ExcludedText"/>
     </UserControl.Resources>

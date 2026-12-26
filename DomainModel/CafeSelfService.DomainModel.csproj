@@ -39,7 +39,6 @@
     <Reference Include="System.Core" />
     <Compile Include="tablecoupon.cs" />
     <Compile Include="tablecoupondish.cs" />
-    <Compile Include="tablediscount.cs" />
     <Compile Include="tabledish.cs" />
     <Compile Include="tabledishingredient.cs" />
     <Compile Include="tableingredient.cs" />

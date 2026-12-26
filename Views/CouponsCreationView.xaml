@@ -95,7 +95,13 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Text="{Binding ValidUntil, StringFormat=Действует до {0:dd.MM.yyyy}}" Foreground="#70765D" FontSize="12" Margin="0,4,0,0"/>
+                                    <DockPanel Margin="0,6,0,0">
+                                        <Button DockPanel.Dock="Right" Content="Удалить" Style="{DynamicResource Action}" Padding="12,5" FontSize="12"
+                                                Background="#8A4937" Foreground="#FFF6DC"
+                                                Command="{Binding DataContext.DeleteCouponCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"/>
+                                        <TextBlock Text="{Binding ValidUntil, StringFormat=Действует до {0:dd.MM.yyyy}}" Foreground="#70765D" FontSize="12" VerticalAlignment="Center"/>
+                                    </DockPanel>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>

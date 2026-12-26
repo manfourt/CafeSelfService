@@ -27,9 +27,8 @@ namespace CafeSelfService.DTO
         public int? CouponId { get; set; }
         public decimal CouponPrice { get; set; }
         public List<string> CouponItems { get; set; }
-        public decimal BonusSpent { get; set; }
         public decimal AccruedBonus { get; set; }
-        public decimal? BonusBalanceAfter { get; set; }
+        public bool IsCustomerAccount { get; set; }
     }
 
     public class ReceiptItemDto
@@ -55,15 +54,13 @@ namespace CafeSelfService.DTO
     public class ReceiptPrintResultDto
     {
         public bool Success { get; set; }
-        public string FilePath { get; set; }
     }
 
     public class PaymentResultDto
     {
         public int OrderId { get; set; }
-        public decimal BonusSpent { get; set; }
         public decimal AccruedBonus { get; set; }
-        public decimal? BonusBalanceAfter { get; set; }
+        public bool IsCustomerAccount { get; set; }
         public ReceiptPrintResultDto Receipt { get; set; }
     }
 }

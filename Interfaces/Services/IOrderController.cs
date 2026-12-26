@@ -16,7 +16,6 @@ namespace CafeSelfService.Interfaces.Services
         OrderDto AddCoupon(int couponId);
         OrderDto RemoveCoupon();
         CheckoutQuoteDto Pay();
-        IReadOnlyList<DishDiscountPreviewDto> GetActiveDiscounts(string customerLogin);
         OrderDto ReturnToCart();
         PaymentResultDto ConfirmPayment(CheckoutQuoteDto quote, PaymentType type, bool useBonus, CardDetailsDto card, bool needReceipt);
         void CancelOrder();

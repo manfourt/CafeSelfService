@@ -395,9 +395,9 @@
                     </DockPanel>
                 </Border>
             </DockPanel>
-            <Border Grid.Row="1" Background="#FFF8E5" CornerRadius="12" Padding="35">
-                <Border.Style>
-                    <Style TargetType="Border">
+            <Grid Grid.Row="1">
+                <Grid.Style>
+                    <Style TargetType="Grid">
                         <Setter Property="Visibility" Value="Collapsed"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding CurrentSection}" Value="Статистика">
@@ -405,12 +405,9 @@
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </Border.Style>
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="400">
-                    <TextBlock Text="Всё начинается с заказа" FontFamily="Georgia" FontSize="28" TextWrapping="Wrap" TextAlignment="Center"/>
-                    <TextBlock Text="Здесь появятся выручка, популярные блюда и история продаж, когда будет готова работа с заказами." TextWrapping="Wrap" TextAlignment="Center" Foreground="#70765D" Margin="0,16,0,0"/>
-                </StackPanel>
-            </Border>
+                </Grid.Style>
+                <local:StatisticsView DataContext="{Binding Statistics}"/>
+            </Grid>
             <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Foreground="#8A4937" FontSize="13" TextWrapping="Wrap" Margin="0,12,0,0">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">

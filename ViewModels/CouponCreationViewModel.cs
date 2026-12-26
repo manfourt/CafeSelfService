@@ -17,12 +17,13 @@ namespace CafeSelfService.ViewModels
     {
         private readonly IStoreModel storeModel;
         private readonly string administratorLogin;
+        private readonly IDialogService dialogService;
         private string fixedPriceText = "";
         private DateTime? validUntil = DateTime.Today.AddDays(30);
         private string message = "";
         private bool hasError;
 
-        public CouponCreationViewModel(IStoreModel storeModel, string administratorLogin, IEnumerable<DishDto> dishes)
+        public CouponCreationViewModel(IStoreModel storeModel, string administratorLogin, IEnumerable<DishDto> dishes, IDialogService dialogService)
         {
             if (storeModel == null)
             {
@@ -36,15 +37,21 @@ namespace CafeSelfService.ViewModels
             {
                 throw new ArgumentNullException(nameof(dishes));
             }
+            if (dialogService == null)
+            {
+                throw new ArgumentNullException(nameof(dialogService));
+            }
 
             this.storeModel = storeModel;
             this.administratorLogin = administratorLogin;
+            this.dialogService = dialogService;
             foreach (DishDto dish in dishes)
             {
                 Dishes.Add(new CouponDishOptionViewModel(dish));
             }
 
             CreateCouponCommand = new RelayCommand(CreateCoupon);
+            DeleteCouponCommand = new RelayCommand(DeleteCoupon);
             RefreshCouponsCommand = new RelayCommand(parameter => RefreshCoupons());
             RefreshCoupons();
         }
@@ -53,6 +60,7 @@ namespace CafeSelfService.ViewModels
         public ObservableCollection<CouponDto> Coupons { get; } = new ObservableCollection<CouponDto>();
 
         public RelayCommand CreateCouponCommand { get; }
+        public RelayCommand DeleteCouponCommand { get; }
         public RelayCommand RefreshCouponsCommand { get; }
 
         public string FixedPriceText
@@ -167,6 +175,35 @@ namespace CafeSelfService.ViewModels
         {
             HasError = error;
             Message = text;
+        }
+
+        private void DeleteCoupon(object parameter)
+        {
+            var coupon = parameter as CouponDto;
+            if (coupon == null)
+            {
+                return;
+            }
+            if (!dialogService.Confirm("Удалить купон №" + coupon.Id + "?", "Удаление купона"))
+            {
+                return;
+            }
+
+            Message = "";
+            try
+            {
+                storeModel.DeleteCoupon(administratorLogin, coupon.Id);
+                RefreshCoupons();
+                SetMessage("Купон №" + coupon.Id + " удалён.", false);
+            }
+            catch (CheckoutException ex)
+            {
+                SetMessage(UserMessageMapper.FromCheckoutError(ex.ErrorCode), true);
+            }
+            catch (Exception)
+            {
+                SetMessage("Не удалось удалить купон. Проверьте подключение к базе данных.", true);
+            }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

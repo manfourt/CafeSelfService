@@ -84,7 +84,54 @@ namespace CafeSelfService.DAL.Repository
                 new NpgsqlParameter("to", to)).ToList();
         }
 
-        public List<tableorder> GetPaidOrdersForAdministrator(string administratorLogin)
+        public decimal GetRevenue(DateTime from, DateTime toExclusive)
+        {
+            return db.Database.SqlQuery<decimal>(
+                @"SELECT COALESCE(SUM(o.totalamount), 0)
+                  FROM public.tableorder o
+                  WHERE o.status IN (1, 3, 4, 5)
+                    AND o.datetime >= @from
+                    AND o.datetime < @toExclusive",
+                new NpgsqlParameter("from", from),
+                new NpgsqlParameter("toExclusive", toExclusive)).Single();
+        }
+
+        public List<DishPopularityDto> GetDishPopularity(DateTime from, DateTime toExclusive, int limit)
+        {
+            return db.Database.SqlQuery<DishPopularityDto>(
+                @"SELECT d.id AS ""DishId"",
+                         d.name AS ""DishName"",
+                         SUM(oi.quantity)::int AS ""QuantitySold""
+                  FROM public.tableorder o
+                  JOIN public.tableorderitem oi ON oi.id_order = o.id
+                  JOIN public.tabledish d ON d.id = oi.id_dish
+                  WHERE o.status IN (1, 3, 4, 5)
+                    AND o.datetime >= @from
+                    AND o.datetime < @toExclusive
+                  GROUP BY d.id, d.name
+                  ORDER BY SUM(oi.quantity) DESC, d.name ASC
+                  LIMIT @limit",
+                new NpgsqlParameter("from", from),
+                new NpgsqlParameter("toExclusive", toExclusive),
+                new NpgsqlParameter("limit", limit)).ToList();
+        }
+
+        public List<WeekdayOrdersDto> GetWeekdayOrders(DateTime from, DateTime toExclusive)
+        {
+            return db.Database.SqlQuery<WeekdayOrdersDto>(
+                @"SELECT EXTRACT(ISODOW FROM o.datetime)::int AS ""DayNumber"",
+                         COUNT(*)::int AS ""OrdersCount""
+                  FROM public.tableorder o
+                  WHERE o.status IN (1, 3, 4, 5)
+                    AND o.datetime >= @from
+                    AND o.datetime < @toExclusive
+                  GROUP BY EXTRACT(ISODOW FROM o.datetime)
+                  ORDER BY EXTRACT(ISODOW FROM o.datetime)",
+                new NpgsqlParameter("from", from),
+                new NpgsqlParameter("toExclusive", toExclusive)).ToList();
+        }
+
+        public List<tableorder> GetPaidOrdersForAdministrator()
         {
             return db.Database.SqlQuery<tableorder>(
                 @"SELECT o.id, o.customer, o.customer_type, o.id_coupon, o.datetime, o.status, o.totalamount, o.discountamount
@@ -93,7 +140,7 @@ namespace CafeSelfService.DAL.Repository
                   ORDER BY o.id DESC").ToList();
         }
 
-        public bool TryChangeOrderStatus(string administratorLogin, int id, OrderStatusDto expected, OrderStatusDto next)
+        public bool TryChangeOrderStatus(int id, OrderStatusDto expected, OrderStatusDto next)
         {
             return db.Database.ExecuteSqlCommand(
                 @"UPDATE public.tableorder SET status = @next

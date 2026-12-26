@@ -11,8 +11,10 @@ namespace CafeSelfService.Models
         private readonly IOrderController orders;
         private readonly ICouponService coupons;
         private readonly IAccountService accounts;
+        private readonly IStatisticsService statistics;
 
-        public StoreModel(IDishService dishes, IOrderController orders, ICouponService coupons, IAccountService accounts)
+        public StoreModel(IDishService dishes, IOrderController orders, ICouponService coupons, IAccountService accounts,
+            IStatisticsService statistics)
         {
             if (dishes == null)
             {
@@ -30,15 +32,20 @@ namespace CafeSelfService.Models
             {
                 throw new ArgumentNullException(nameof(accounts));
             }
+            if (statistics == null)
+            {
+                throw new ArgumentNullException(nameof(statistics));
+            }
             this.dishes = dishes;
             this.orders = orders;
             this.coupons = coupons;
             this.accounts = accounts;
+            this.statistics = statistics;
         }
 
-        public List<DishDto> LoadDishes()
+        public List<DishDto> LoadDishes(string customerLogin)
         {
-            return dishes.GetAllDishes();
+            return dishes.GetPricedDishes(customerLogin);
         }
 
         public decimal GetBonusBalance(string login)
@@ -46,9 +53,14 @@ namespace CafeSelfService.Models
             return accounts.GetBonusBalance(login);
         }
 
-        public IReadOnlyList<DishDiscountPreviewDto> GetActiveDiscounts(string login)
+        public StatisticsReportDto GetStatistics(string requesterLogin, DateTime fromDate, DateTime toDate)
         {
-            return orders.GetActiveDiscounts(login);
+            return statistics.GetReport(requesterLogin, fromDate, toDate);
+        }
+
+        public void ExportStatisticsPdf(StatisticsReportDto report, string filePath)
+        {
+            statistics.ExportPdf(report, filePath);
         }
 
         public OrderDto CreateOrder(string login)
@@ -99,6 +111,11 @@ namespace CafeSelfService.Models
         public int CreateCoupon(string administratorLogin, CreateCouponDto request)
         {
             return coupons.CreateCoupon(administratorLogin, request);
+        }
+
+        public void DeleteCoupon(string administratorLogin, int couponId)
+        {
+            coupons.DeleteCoupon(administratorLogin, couponId);
         }
 
         public OrderDto AddCoupon(int couponId)

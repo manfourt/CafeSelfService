@@ -6,5 +6,6 @@ namespace CafeSelfService.Interfaces.Services
     public interface IDishService
     {
         List<DishDto> GetAllDishes();
+        List<DishDto> GetPricedDishes(string customerLogin);
     }
 }

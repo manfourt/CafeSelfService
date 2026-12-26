@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Data;
 
-namespace CafeSelfService.Converters
+namespace CafeSelfService.Services
 {
     // Формирует подпись исключённых ингредиентов для корзины.
     public class ExcludedIngredientsTextConverter : IValueConverter

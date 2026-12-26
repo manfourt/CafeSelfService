@@ -60,6 +60,10 @@ namespace CafeSelfService.Services
                     return "Купон не найден.";
                 case CheckoutErrorCode.CouponExpired:
                     return "Срок действия купона истёк.";
+                case CheckoutErrorCode.StatisticsAccessDenied:
+                    return "Недостаточно прав для просмотра статистики.";
+                case CheckoutErrorCode.StatisticsInvalidPeriod:
+                    return "Дата окончания не может быть раньше даты начала.";
                 default:
                     return "";
             }

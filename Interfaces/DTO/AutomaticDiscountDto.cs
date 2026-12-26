@@ -23,13 +23,9 @@ namespace CafeSelfService.DTO
     // Скидка на одну строку заказа.
     public class AutomaticDiscountLineDto
     {
-        public int DishId { get; set; }
         public string DishName { get; set; }
-        public decimal Price { get; set; }
         public int Quantity { get; set; }
         public decimal DiscountPercent { get; set; }
-        public decimal OriginalTotal { get; set; }
         public decimal DiscountAmount { get; set; }
-        public decimal PayableTotal { get; set; }
     }
 }

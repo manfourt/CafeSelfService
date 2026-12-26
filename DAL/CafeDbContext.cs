@@ -25,7 +25,6 @@ namespace CafeSelfService.DAL
         public DbSet<tablecoupon> Coupons { get; set; }
         public DbSet<tablecoupondish> CouponDishes { get; set; }
         public DbSet<tableuser> Users { get; set; }
-        public DbSet<tablediscount> Discounts { get; set; }
         public DbSet<tableorderitemingredient> OrderItemIngredients { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder builder)
@@ -77,17 +76,6 @@ namespace CafeSelfService.DAL
             user.Property(u => u.phone2).HasColumnName("phone2");
             user.Property(u => u.type).HasColumnName("type");
             user.Property(u => u.bonusbalance).HasColumnName("bonusbalance").HasPrecision(10, 2);
-
-            var discount = builder.Entity<tablediscount>();
-            discount.ToTable("tablediscount", "public");
-            discount.HasKey(d => d.customer);
-            discount.Property(d => d.customer).HasColumnName("customer").HasMaxLength(50).IsRequired();
-            discount.Property(d => d.customer_type).HasColumnName("customer_type");
-            discount.Property(d => d.percent).HasColumnName("percent").HasPrecision(5, 2);
-            discount.HasRequired(d => d.User)
-                .WithMany(u => u.Discounts)
-                .HasForeignKey(d => new { d.customer, d.customer_type })
-                .WillCascadeOnDelete(false);
 
             var dish = builder.Entity<tabledish>();
             dish.ToTable("tabledish", "public");

@@ -54,6 +54,7 @@
     <Compile Include="DTO\OrderSummaryDto.cs" />
     <Compile Include="DTO\PaymentResultDto.cs" />
     <Compile Include="DTO\PaymentType.cs" />
+    <Compile Include="DTO\StatisticsDto.cs" />
     <Compile Include="Errors\CheckoutException.cs" />
     <Compile Include="Repository\IAccountRepository.cs" />
     <Compile Include="Repository\ICouponRepository.cs" />
@@ -66,6 +67,9 @@
     <Compile Include="Services\ICouponService.cs" />
     <Compile Include="Services\IDishService.cs" />
     <Compile Include="Services\IReceiptPrinter.cs" />
+    <Compile Include="Services\IStatisticsPdfExporter.cs" />
+    <Compile Include="Services\IStatisticsService.cs" />
+    <Compile Include="Services\IPricingService.cs" />
     <Compile Include="Services\IOrderController.cs" />
     <ProjectReference Include="..\DomainModel\CafeSelfService.DomainModel.csproj">
       <Project>{948A4897-F0A3-4403-9F4C-F213C543BBB7}</Project>

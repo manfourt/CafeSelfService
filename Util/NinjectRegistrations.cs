@@ -16,7 +16,10 @@ namespace CafeSelfService.Util
             Bind<IAccountService>().To<AccountService>();
             Bind<ICheckoutService>().To<CheckoutService>();
             Bind<ICouponService>().To<CouponService>();
+            Bind<IPricingService>().To<PricingService>();
             Bind<IOrderController>().To<OrderController>();
+            Bind<IStatisticsService>().To<StatisticsService>();
+            Bind<IStatisticsPdfExporter>().To<StatisticsPdfExporter>();
             Bind<IAuthModel>().To<AuthModel>();
             Bind<IStoreModel>().To<StoreModel>();
             Bind<IDialogService>().To<DialogService>();

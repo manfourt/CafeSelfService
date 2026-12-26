@@ -3,6 +3,7 @@ using System.Data.Entity;
 using System.Linq;
 using CafeSelfService.DomainModel;
 using CafeSelfService.Interfaces.Repository;
+using Npgsql;
 
 namespace CafeSelfService.DAL.Repository
 {
@@ -41,6 +42,14 @@ namespace CafeSelfService.DAL.Repository
             }
             db.SaveChanges();
             return coupon.id;
+        }
+
+        public bool DeleteCoupon(int couponId)
+        {
+            // Состав купона удаляется каскадно, а у исторических заказов id_coupon становится NULL.
+            return db.Database.ExecuteSqlCommand(
+                "DELETE FROM public.tablecoupon WHERE id = @id",
+                new NpgsqlParameter("id", couponId)) == 1;
         }
     }
 }

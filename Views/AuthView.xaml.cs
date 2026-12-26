@@ -13,10 +13,5 @@ namespace CafeSelfService
             TestSignInButton.Visibility = Visibility.Visible;
 #endif
         }
-
-        public void FocusLogin()
-        {
-            LoginInput.Focus();
-        }
     }
 }

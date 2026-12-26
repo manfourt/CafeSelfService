@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace CafeSelfService.Behaviors
+namespace CafeSelfService.Services
 {
     // Присоединённое свойство для привязки PasswordBox.Password к ViewModel.
     public static class PasswordBoxBinding

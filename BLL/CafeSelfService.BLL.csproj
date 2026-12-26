@@ -46,6 +46,8 @@
     <Compile Include="Services\DiscountRules.cs" />
     <Compile Include="Services\OrderController.cs" />
     <Compile Include="Services\OrderStatusRules.cs" />
+    <Compile Include="Services\PricingService.cs" />
+    <Compile Include="Services\StatisticsService.cs" />
     <Compile Include="Util\ExternalServicesModule.cs" />
     <Compile Include="Util\ReposModule.cs" />
     <PackageReference Include="Ninject" Version="3.3.6" />

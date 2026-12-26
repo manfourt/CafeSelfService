@@ -253,7 +253,7 @@ namespace CafeSelfService.ViewModels
                 IsPaid = true;
                 PaidOrderId = result.OrderId;
                 Receipt = string.Format("Заказ №{0} оплачен. Итого: {1:0.00} ₽.", result.OrderId, Quote.Total);
-                if (result.BonusBalanceAfter.HasValue)
+                if (result.IsCustomerAccount)
                 {
                     Receipt += string.Format("\nНачислено бонусов: {0:0.00}.", result.AccruedBonus);
                 }

@@ -14,24 +14,12 @@ namespace CafeSelfService.Services
             return result == MessageBoxResult.Yes;
         }
 
-        public void ShowMessage(string message, string title)
-        {
-            Window owner = Application.Current == null ? null : Application.Current.MainWindow;
-            if (owner == null)
-            {
-                MessageBox.Show(message, title);
-            }
-            else
-            {
-                MessageBox.Show(owner, message, title);
-            }
-        }
-
         public void ShowPayment(PaymentViewModel viewModel)
         {
             Window owner = Application.Current == null ? null : Application.Current.MainWindow;
             var window = new PaymentForm(viewModel) { Owner = owner };
             window.ShowDialog();
         }
+
     }
 }

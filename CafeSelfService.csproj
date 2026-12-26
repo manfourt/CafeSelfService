@@ -81,8 +81,15 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Views\StatisticsView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Compile Include="Views\StoreView.xaml.cs">
       <DependentUpon>StoreView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\StatisticsView.xaml.cs">
+      <DependentUpon>StatisticsView.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\CouponsCreationView.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -99,16 +106,19 @@
     <Compile Include="Services\IDialogService.cs" />
     <Compile Include="Services\INavigationService.cs" />
     <Compile Include="Services\NavigationService.cs" />
+    <Compile Include="Services\StatisticsChartFactory.cs" />
+    <Compile Include="Services\StatisticsPdfExporter.cs" />
     <Compile Include="Services\UserMessageMapper.cs" />
-    <Compile Include="Behaviors\PasswordBoxBinding.cs" />
     <Compile Include="Configuration\DemoPaymentOptions.cs" />
-    <Compile Include="Converters\ExcludedIngredientsTextConverter.cs" />
+    <Compile Include="Services\ExcludedIngredientsTextConverter.cs" />
+    <Compile Include="Services\PasswordBoxBinding.cs" />
     <Compile Include="Views\PaymentForm.xaml.cs">
       <DependentUpon>PaymentForm.xaml</DependentUpon>
     </Compile>
     <Compile Include="ViewModels\PaymentViewModel.cs" />
     <Compile Include="ViewModels\AuthViewModel.cs" />
     <Compile Include="ViewModels\ShellViewModel.cs" />
+    <Compile Include="ViewModels\StatisticsViewModel.cs" />
     <Page Include="Views\MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -163,6 +173,7 @@
     <Compile Include="Models\StoreModel.cs" />
     <Compile Include="Util\NinjectRegistrations.cs" />
     <PackageReference Include="Ninject" Version="3.3.6" />
+    <PackageReference Include="OxyPlot.Wpf" Version="2.2.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="Interfaces\CafeSelfService.Interfaces.csproj">
@@ -175,4 +186,7 @@
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="CreateInfoFolder" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)info" />
+  </Target>
 </Project>

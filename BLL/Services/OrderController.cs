@@ -14,6 +14,7 @@ namespace CafeSelfService.BLL.Services
 
         private readonly ICheckoutService checkout;
         private readonly ICouponService coupons;
+        private readonly IPricingService pricing;
         private readonly List<OrderItemDto> items = new List<OrderItemDto>();
         private string customerLogin;
         private DateTime createdAt;
@@ -24,10 +25,11 @@ namespace CafeSelfService.BLL.Services
         private bool hasOrder;
         private CouponDto appliedCoupon;
 
-        public OrderController(ICheckoutService checkout, ICouponService coupons)
+        public OrderController(ICheckoutService checkout, ICouponService coupons, IPricingService pricing)
         {
             this.checkout = checkout;
             this.coupons = coupons;
+            this.pricing = pricing;
         }
 
         public OrderDto CreateOrder(string login)
@@ -184,11 +186,6 @@ namespace CafeSelfService.BLL.Services
             return quote;
         }
 
-        public IReadOnlyList<DishDiscountPreviewDto> GetActiveDiscounts(string customerLogin)
-        {
-            return checkout.GetActiveDiscounts(customerLogin);
-        }
-
         public OrderDto ReturnToCart()
         {
             EnsureOrderExists();
@@ -314,13 +311,12 @@ namespace CafeSelfService.BLL.Services
             decimal couponPrice = appliedCoupon == null ? 0m : appliedCoupon.FixedPrice;
             int couponDishCount = appliedCoupon == null ? 0 : appliedCoupon.Dishes.Count;
             decimal total = items.Sum(item => item.Total) + couponPrice - discountAmount;
-            return new OrderDto
+            var dto = new OrderDto
             {
                 Id = orderId,
                 CustomerLogin = customerLogin,
                 DateTime = createdAt,
                 Status = status,
-                DiscountAmount = discountAmount,
                 TotalAmount = total,
                 ItemCount = items.Sum(item => item.Quantity) + couponDishCount,
                 Coupon = appliedCoupon,
@@ -340,6 +336,17 @@ namespace CafeSelfService.BLL.Services
                     ExcludedIngredients = item.ExcludedIngredients.ToList()
                 }).ToList()
             };
+            if (status == OrderStatusDto.Created || status == OrderStatusDto.Unpaid)
+            {
+                pricing.ApplyOrderPricing(customerLogin, dto);
+            }
+            else
+            {
+                dto.AutomaticDiscountAmount = 0m;
+                dto.PayableTotal = dto.TotalAmount;
+                dto.HasDiscount = false;
+            }
+            return dto;
         }
     }
 }

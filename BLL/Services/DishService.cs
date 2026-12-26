@@ -9,11 +9,13 @@ namespace CafeSelfService.BLL.Services
     public class DishService : IDishService
     {
         private readonly IDbRepos db;
+        private readonly IPricingService pricing;
 
         // Получаем UnitOfWork из Ninject.
-        public DishService(IDbRepos repos)
+        public DishService(IDbRepos repos, IPricingService pricing)
         {
             db = repos;
+            this.pricing = pricing;
         }
 
         // Список блюд для меню.
@@ -24,6 +26,13 @@ namespace CafeSelfService.BLL.Services
             {
                 result.Add(new DishDto(dish));
             }
+            return result;
+        }
+
+        public List<DishDto> GetPricedDishes(string customerLogin)
+        {
+            List<DishDto> result = GetAllDishes();
+            pricing.ApplyMenuPricing(customerLogin, result);
             return result;
         }
     }

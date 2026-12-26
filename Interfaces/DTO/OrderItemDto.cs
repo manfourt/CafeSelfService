@@ -18,18 +18,9 @@ namespace CafeSelfService.DTO
         public decimal Total { get; set; }
         public decimal DiscountPercent { get; set; }
         public decimal DiscountAmount { get; set; }
-        public bool HasDiscount
-        {
-            get { return DiscountPercent > 0m && DiscountAmount > 0m; }
-        }
-        public decimal FinalTotal
-        {
-            get { return Total - DiscountAmount; }
-        }
-        public decimal FinalPrice
-        {
-            get { return Quantity > 0 ? decimal.Round(FinalTotal / Quantity, 2) : Price; }
-        }
+        public bool HasDiscount { get; set; }
+        public decimal FinalTotal { get; set; }
+        public decimal FinalPrice { get; set; }
         public List<OrderIngredientDto> Ingredients { get; set; }
         public List<string> ExcludedIngredients { get; set; }
     }

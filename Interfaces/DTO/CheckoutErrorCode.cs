@@ -17,6 +17,8 @@ namespace CafeSelfService.DTO
         CouponDishNotFound,
         CouponPriceTooHigh,
         CouponNotFound,
-        CouponExpired
+        CouponExpired,
+        StatisticsAccessDenied,
+        StatisticsInvalidPeriod
     }
 }

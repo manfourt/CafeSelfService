@@ -8,7 +8,6 @@ namespace CafeSelfService.DomainModel
         public tableuser()
         {
             Orders = new HashSet<tableorder>();
-            Discounts = new HashSet<tablediscount>();
         }
 
         public string login { get; set; }
@@ -21,6 +20,5 @@ namespace CafeSelfService.DomainModel
         public decimal? bonusbalance { get; set; }
 
         public virtual ICollection<tableorder> Orders { get; set; }
-        public virtual ICollection<tablediscount> Discounts { get; set; }
     }
 }

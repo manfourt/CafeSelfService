@@ -8,5 +8,6 @@ namespace CafeSelfService.Interfaces.Repository
         List<tablecoupon> GetCoupons();
         List<int> GetCouponDishIds(int couponId);
         int CreateCoupon(tablecoupon coupon, IEnumerable<int> dishIds);
+        bool DeleteCoupon(int couponId);
     }
 }
